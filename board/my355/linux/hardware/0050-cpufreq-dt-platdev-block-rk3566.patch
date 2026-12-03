@@ -5,9 +5,11 @@ rockchip-cpufreq-nvmem starts cpufreq-dt once it has set the chip's
 voltage bin.
 
 ---
+diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-platdev.c
+index 371ca1fe9..d115202c0 100644
 --- a/drivers/cpufreq/cpufreq-dt-platdev.c
 +++ b/drivers/cpufreq/cpufreq-dt-platdev.c
-@@ -186,6 +186,8 @@
+@@ -188,6 +188,8 @@ static const struct of_device_id blocklist[] __initconst = {
  	{ .compatible = "qcom,sm8550", },
  	{ .compatible = "qcom,sm8650", },
  

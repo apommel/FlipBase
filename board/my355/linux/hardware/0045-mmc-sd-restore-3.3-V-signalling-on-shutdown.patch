@@ -8,18 +8,19 @@ Miyoo Flip then boots from its NAND. Return vqmmc to 3.3 V after the power
 off, as the vendor kernel's mmc_sd_shutdown() does.
 
 ---
---- a/drivers/mmc/core/sd.c	2026-10-27 17:40:55
-+++ b/drivers/mmc/core/sd.c	2026-10-27 17:57:54
-@@ -1763,7 +1763,22 @@
- 
+diff --git a/drivers/mmc/core/sd.c b/drivers/mmc/core/sd.c
+index c763efb10..6287bff60 100644
+--- a/drivers/mmc/core/sd.c
++++ b/drivers/mmc/core/sd.c
+@@ -1757,6 +1757,21 @@ static int mmc_sd_suspend(struct mmc_host *host)
  	return err;
  }
-+
+ 
 +/* A restart keeps the PMIC's rails, and the boot ROM reads the card at 3.3 V. */
 +static int mmc_sd_shutdown(struct mmc_host *host)
 +{
 +	int err = mmc_sd_suspend(host);
- 
++
 +	if (host->ios.signal_voltage != MMC_SIGNAL_VOLTAGE_330) {
 +		/* Power off cleared vdd, which the 3.3 V range is taken from. */
 +		host->ios.signal_voltage = MMC_SIGNAL_VOLTAGE_330;
@@ -33,7 +34,7 @@ off, as the vendor kernel's mmc_sd_shutdown() does.
  /*
   * This function tries to determine if the same card is still present
   * and, if so, restore all state to it.
-@@ -1842,7 +1857,7 @@
+@@ -1835,7 +1850,7 @@ static const struct mmc_bus_ops mmc_sd_ops = {
  	.suspend = mmc_sd_suspend,
  	.resume = mmc_sd_resume,
  	.alive = mmc_sd_alive,

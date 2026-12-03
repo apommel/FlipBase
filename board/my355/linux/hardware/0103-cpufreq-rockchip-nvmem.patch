@@ -1,9 +1,11 @@
 Subject: [PATCH] cpufreq: rockchip: voltage bin from the OTP
 
 ---
+diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
+index edc129909..cd9e02d12 100644
 --- a/drivers/cpufreq/Kconfig
 +++ b/drivers/cpufreq/Kconfig
-@@ -367,3 +367,7 @@
+@@ -368,3 +368,7 @@ config ACPI_CPPC_CPUFREQ_FIE
  endif # CPU_FREQ
  
  endmenu
@@ -11,14 +13,19 @@ Subject: [PATCH] cpufreq: rockchip: voltage bin from the OTP
 +config ARM_ROCKCHIP_CPUFREQ_NVMEM
 +	bool "RK3566 CPU voltage bin from the OTP"
 +	depends on CPUFREQ_DT && NVMEM && OF
+diff --git a/drivers/cpufreq/Makefile b/drivers/cpufreq/Makefile
+index 6c7a39b7f..c0be18915 100644
 --- a/drivers/cpufreq/Makefile
 +++ b/drivers/cpufreq/Makefile
-@@ -104,3 +104,4 @@
+@@ -104,3 +104,4 @@ obj-$(CONFIG_LOONGSON3_CPUFREQ)		+= loongson3_cpufreq.o
  obj-$(CONFIG_SH_CPU_FREQ)		+= sh-cpufreq.o
  obj-$(CONFIG_SPARC_US2E_CPUFREQ)	+= sparc-us2e-cpufreq.o
  obj-$(CONFIG_SPARC_US3_CPUFREQ)		+= sparc-us3-cpufreq.o
 +obj-$(CONFIG_ARM_ROCKCHIP_CPUFREQ_NVMEM) += rockchip-cpufreq-nvmem.o
---- a/drivers/cpufreq/rockchip-cpufreq-nvmem.c
+diff --git a/drivers/cpufreq/rockchip-cpufreq-nvmem.c b/drivers/cpufreq/rockchip-cpufreq-nvmem.c
+new file mode 100644
+index 000000000..10ccbf0bf
+--- /dev/null
 +++ b/drivers/cpufreq/rockchip-cpufreq-nvmem.c
 @@ -0,0 +1,151 @@
 +// SPDX-License-Identifier: GPL-2.0-only

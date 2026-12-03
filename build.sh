@@ -14,14 +14,15 @@
 # STOCK_FIRMWARE=<dir> takes uboot.img and stock-harvest.tar from a dump of
 # your own instead of the published bundle (CONTRIBUTING.md).
 # FLIPBASE_BUILD_DIR=<absolute dir> keeps the output tree and ccache there
-# instead of the Docker volume, so CI can cache them.
+# instead of the Docker volume, so CI can cache them; a volume name uses that
+# volume instead.
 # FLIPBASE_BUILD_PLATFORM=linux/amd64 builds on x86_64 instead of arm64, for
 # an SDK whose tools run there. The target is aarch64 either way.
 set -eu
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-BR_VERSION="2026.08.2"
-BR_SHA256="bc9497c8e3a734c277e541e2f7fcf9a6275dc92f75bd2f753b05981c54be8705"
+BR_VERSION="2026.11"
+BR_SHA256="55ca95e9c864403ebd87e346110a68d8c079644e9922cd886872674e4797d616"
 # Rockchip's libmali-next: the repository holds every GPU's blobs, so only
 # the G52's is checked out.
 LIBMALI_COMMIT="bf621d15f009509557d6b28f81427651695cac20"

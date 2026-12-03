@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-FLIPBASE_SDL3_MIXER_VERSION = 3.2.4
+FLIPBASE_SDL3_MIXER_VERSION = 3.2.6
 FLIPBASE_SDL3_MIXER_SOURCE = SDL3_mixer-$(FLIPBASE_SDL3_MIXER_VERSION).tar.gz
 FLIPBASE_SDL3_MIXER_SITE = https://www.libsdl.org/projects/SDL_mixer/release
 FLIPBASE_SDL3_MIXER_LICENSE = Zlib

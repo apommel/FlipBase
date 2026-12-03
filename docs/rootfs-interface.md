@@ -133,20 +133,20 @@ stand-in at that path.
 Buildroot builds everything above but the firmware (`configs/` and FlipBase's
 own packages in `package/`). One toolchain and
 one glibc for all of it, current releases, and each package configured for
-this device: no systemd, X11, Wayland or PulseAudio. Buildroot 2026.08.2:
+this device: no systemd, X11, Wayland or PulseAudio. Buildroot 2026.11:
 
 | | stock | now |
 |---|---|---|
-| glibc, GCC runtime | 2.36, GCC 11 | 2.44, GCC 15.3 |
-| SDL2 | 2.0.18–2.0.22 | sdl2-compat 2.32.74 over SDL3 3.4.20 |
+| glibc, GCC runtime | 2.36, GCC 11 | 2.44, GCC 16.2 |
+| SDL2 | 2.0.18–2.0.22 | sdl2-compat 2.32.74 over SDL3 3.4.22 |
 | SDL2_image, SDL2_ttf | harvested | 2.8.12, 2.24.0 |
 | alsa-lib, alsa-utils | harvested | 1.2.16 |
 | libdrm | harvested | 2.4.134 |
 | libudev | 137 KB, `LIBUDEV_183` | libudev-zero 1.0.5, `LIBUDEV_183` |
 | D-Bus | 1.12.20 | 1.16.2 |
-| BlueZ, bluez-alsa | 5.62, 4.0.0 | 5.86, 4.3.1 |
+| BlueZ, bluez-alsa | 5.62, 4.0.0 | 5.87, 4.3.1 |
 | wpa_supplicant | 2.9 | 2.12 |
-| curl, OpenSSL | 7.79.1, 1.1.1l | 8.23.0, 3.6.5 |
+| curl, OpenSSL | 7.79.1, 1.1.1l | 8.23.0, 3.5.10 |
 | libmali | g13p0 | g29p1, a Buildroot package |
 | adbd | Android 4.2 `core/adbd`, as a Nexus 4 | the same, `android-tools`, as the Miyoo Flip |
 | dropbear | harvested | 2026.94 |
@@ -170,11 +170,12 @@ Three choices behind it:
 
 NextUI's `LD_LIBRARY_PATH` puts `.system/my355/lib` first for everything it
 starts, rootfs programs included. That directory has its own OpenSSL 3
-`libcrypto.so.3`, older than Buildroot's 3.6, which `libssl` needs, so
+`libcrypto.so.3`, older than the one Buildroot's `libssl` needs, so
 `wpa_supplicant` and `wpa_cli` failed to load and WiFi never came up. Stock's
 OpenSSL 1.1 used other names. `post-build.sh` gives every Buildroot ELF a
 `DT_RPATH` of `/usr/lib`, which glibc searches before `LD_LIBRARY_PATH` (a
-`DT_RUNPATH` comes after it). Mesa's bind mounts over `/usr/lib` still apply.
+`DT_RUNPATH` comes after it). The GPU names in `/usr/lib` link through
+`/run/flipbase/gpu`, so `gpu=` still picks the stack.
 
 `tools/abi_scan.py CARD rootfs.tar --baseline stock-harvest.tar` fails if any
 import of a card program that resolves on stock does not resolve on the build,

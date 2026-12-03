@@ -28,7 +28,7 @@ The 1.x branch, on the vendor kernel, will continue to be maintained.
   frontend starts at 1.3 s instead of 15.8 s.
 - **Stock frontends run unmodified.** The kernel presents the vendor kernel's
   interfaces, and the rootfs keeps the libraries stock-built frontends link.
-- **A modern platform to target.** GCC 15, glibc 2.44, SDL3 and its add-ons,
+- **A modern platform to target.** GCC 16, glibc 2.44, SDL3 and its add-ons,
   Vulkan, and a choice of GPU driver: Mesa's Panfrost or Rockchip's libmali.
   The [SDK](docs/sdk.md) builds against exactly what runs on the device.
 - **Stock system untouched.** The only change to internal storage is a small patch

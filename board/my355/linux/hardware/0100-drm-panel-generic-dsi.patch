@@ -2,10 +2,10 @@ Subject: [PATCH] drm/panel: generic MIPI DSI panel
 
 ---
 diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
-index cbdf7b8f7..295e2e374 100644
+index 67fc67134..a050bf983 100644
 --- a/drivers/gpu/drm/panel/Kconfig
 +++ b/drivers/gpu/drm/panel/Kconfig
-@@ -1416,3 +1416,7 @@ config DRM_PANEL_XINPENG_XPP055C272
+@@ -1418,3 +1418,7 @@ config DRM_PANEL_XINPENG_XPP055C272
  	  XPP055C272 controller for 720x1280 LCD panels with MIPI/RGB/SPI
  	  system interfaces.
  endmenu
@@ -24,7 +24,7 @@ index 3b523cf37..757c4c2c3 100644
 +obj-$(CONFIG_DRM_PANEL_GENERIC_DSI) += panel-generic-dsi.o
 diff --git a/drivers/gpu/drm/panel/panel-generic-dsi.c b/drivers/gpu/drm/panel/panel-generic-dsi.c
 new file mode 100644
-index 000000000..bee15b17c
+index 000000000..22928b2dd
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-generic-dsi.c
 @@ -0,0 +1,702 @@

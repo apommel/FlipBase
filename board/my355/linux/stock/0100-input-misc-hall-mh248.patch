@@ -1,9 +1,11 @@
 Subject: [PATCH] Input: misc: lid sensor as stock hall-mh248
 
 ---
+diff --git a/drivers/input/misc/Kconfig b/drivers/input/misc/Kconfig
+index 169768e3d..171c5eab8 100644
 --- a/drivers/input/misc/Kconfig
 +++ b/drivers/input/misc/Kconfig
-@@ -994,3 +994,7 @@
+@@ -1024,3 +1024,7 @@ config INPUT_STPMIC1_ONKEY
  	  module will be called stpmic1_onkey.
  
  endif
@@ -11,14 +13,19 @@ Subject: [PATCH] Input: misc: lid sensor as stock hall-mh248
 +config INPUT_HALL_MH248
 +	tristate "Miyoo Flip lid sensor, as hall-mh248"
 +	depends on INPUT_MISC && GPIOLIB && OF
+diff --git a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
+index 1339619f0..6a83517fc 100644
 --- a/drivers/input/misc/Makefile
 +++ b/drivers/input/misc/Makefile
-@@ -95,3 +95,4 @@
+@@ -97,3 +97,4 @@ obj-$(CONFIG_INPUT_WM831X_ON)		+= wm831x-on.o
  obj-$(CONFIG_INPUT_XEN_KBDDEV_FRONTEND)	+= xen-kbdfront.o
  obj-$(CONFIG_INPUT_YEALINK)		+= yealink.o
  obj-$(CONFIG_INPUT_IDEAPAD_SLIDEBAR)	+= ideapad_slidebar.o
 +obj-$(CONFIG_INPUT_HALL_MH248) += hall-mh248.o
---- a/drivers/input/misc/hall-mh248.c
+diff --git a/drivers/input/misc/hall-mh248.c b/drivers/input/misc/hall-mh248.c
+new file mode 100644
+index 000000000..802d5bf26
+--- /dev/null
 +++ b/drivers/input/misc/hall-mh248.c
 @@ -0,0 +1,130 @@
 +// SPDX-License-Identifier: GPL-2.0

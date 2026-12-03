@@ -9,9 +9,11 @@ plugins gles2n64 and Glide64 split each frame into several passes, ~5
 staging flushes per frame in Mario Kart 64. At this size AFBC saves little
 bandwidth. Same code in Mesa 26.3.1 and main.
 ---
+diff --git a/src/gallium/drivers/panfrost/pan_resource.c b/src/gallium/drivers/panfrost/pan_resource.c
+index 30b59e2e9..01811d012 100644
 --- a/src/gallium/drivers/panfrost/pan_resource.c
 +++ b/src/gallium/drivers/panfrost/pan_resource.c
-@@ -639,6 +639,11 @@
+@@ -658,6 +658,11 @@ panfrost_should_afbc(struct panfrost_device *dev,
        return false;
     }
  

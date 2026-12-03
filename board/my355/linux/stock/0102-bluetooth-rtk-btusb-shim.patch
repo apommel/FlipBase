@@ -14,11 +14,11 @@ index 4e8c24d75..890e8ee59 100644
 +	tristate "Stock rtk_btusb, loading btusb"
 +	depends on BT_HCIBTUSB
 diff --git a/drivers/bluetooth/Makefile b/drivers/bluetooth/Makefile
-index e6b1c1180..3d41bfe92 100644
+index 8b436c6de..93aac5413 100644
 --- a/drivers/bluetooth/Makefile
 +++ b/drivers/bluetooth/Makefile
-@@ -52,3 +52,4 @@ hci_uart-$(CONFIG_BT_HCIUART_AML)	+= hci_aml.o
- hci_uart-objs				:= $(hci_uart-y)
+@@ -54,3 +54,4 @@ hci_uart-objs				:= $(hci_uart-y)
+ btusb-y				:= btusb_main.o
  
  CONTEXT_ANALYSIS := y
 +obj-$(CONFIG_BT_RTK_BTUSB_SHIM) += rtk_btusb.o

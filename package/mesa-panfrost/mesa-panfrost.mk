@@ -78,3 +78,6 @@ HOST_MESA3D_INSTALL_PANFROST_COMPILE = \
 		$(HOST_DIR)/bin/panfrost_compile
 
 $(eval $(meson-package))
+
+# The same tarball and license files as mesa3d, so its hash file.
+MESA_PANFROST_HASH_FILES = $(MESA3D_PKGDIR)/mesa3d.hash

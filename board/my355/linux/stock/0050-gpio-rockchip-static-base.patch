@@ -6,9 +6,11 @@ Stock-built software drives pins through /sys/class/gpio by number
 N*32 as on the vendor kernel.
 
 ---
+diff --git a/drivers/gpio/gpio-rockchip.c b/drivers/gpio/gpio-rockchip.c
+index 714604c11..705bc7927 100644
 --- a/drivers/gpio/gpio-rockchip.c
 +++ b/drivers/gpio/gpio-rockchip.c
-@@ -582,7 +582,8 @@
+@@ -587,7 +587,8 @@ static int rockchip_gpiolib_register(struct rockchip_pin_bank *bank)
  	bank->gpio_chip = rockchip_gpiolib_chip;
  
  	gc = &bank->gpio_chip;

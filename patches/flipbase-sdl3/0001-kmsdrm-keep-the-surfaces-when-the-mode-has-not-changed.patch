@@ -5,12 +5,14 @@ Showing a window runs a fullscreen update even when nothing changes (SDL2
 returned early there), and KMSDRM_SetWindowFullscreen marks the surfaces
 dirty. The first swap then recreates them after the frame was drawn into
 the old ones, so that frame is lost. A program that draws once and waits,
-like minui-presenter in the Developer pak, stays black. Still so in 3.4.20,
+like minui-presenter in the Developer pak, stays black. Still so in 3.4.22,
 which recreates at the start of the swap but presents the undrawn surface.
 ---
+diff --git a/src/video/kmsdrm/SDL_kmsdrmvideo.c b/src/video/kmsdrm/SDL_kmsdrmvideo.c
+index 5cdb4db46..7e22d6a93 100644
 --- a/src/video/kmsdrm/SDL_kmsdrmvideo.c
 +++ b/src/video/kmsdrm/SDL_kmsdrmvideo.c
-@@ -1784,6 +1784,15 @@
+@@ -1818,6 +1818,15 @@ bool KMSDRM_CreateSurfaces(SDL_VideoDevice *_this, SDL_Window *window)
  
      // If the current window already has surfaces, destroy them before creating other.
      if (windata->gs) {
