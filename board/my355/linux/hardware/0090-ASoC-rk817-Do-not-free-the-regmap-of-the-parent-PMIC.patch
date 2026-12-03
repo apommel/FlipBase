@@ -1,0 +1,44 @@
+From db0e79a82f02c4f6154d6893c9dbfd07ab4a5867 Mon Sep 17 00:00:00 2001
+From: Igor Velkov <iav@iav.lv>
+Date: Sat, 28 Nov 2026 03:06:46 +0200
+Subject: ASoC: rk817: Do not free the regmap of the parent PMIC
+
+The codec uses the regmap of its RK817/RK809 PMIC parent, which the
+PMIC core, RTC and regulator drivers use too. rk817_remove() calls
+snd_soc_component_exit_regmap(), so removing the component, on a card
+unbind or a failed bind, runs regmap_exit() on that shared regmap. The
+other users are left with a freed regmap, and devm runs regmap_exit()
+on it again when the PMIC goes away.
+
+Clear the pointer instead, as commit 6d66c5ccf5cb ("ASoC: mediatek:
+mt6359: Fix unexpected error in bind/unbind flow") does for mt6359.
+
+On an ODROID-M1 (RK3568, RK809) the PMIC regmap (3-0020) disappears
+from debugfs after unbinding the card, and a later hybrid sleep oopsed
+in regmap_update_bits_base() called from rk808_rtc_readtime(). With
+this change the regmap stays, the RTC reads and binding the card again
+works.
+
+Fixes: 0d6a04da9b25 ("ASoC: Add Rockchip rk817 audio CODEC support")
+Signed-off-by: Igor Velkov <iav@iav.lv>
+Link: https://patch.msgid.link/20261128-rk817-keep-parent-regmap-v1-1-de515c2899ed@iav.lv
+Signed-off-by: Mark Brown <broonie@kernel.org>
+Upstream: https://git.kernel.org/pub/scm/linux/kernel/git/broonie/sound.git/commit/?id=db0e79a82f02c4f6154d6893c9dbfd07ab4a5867
+Upstream: backport from Linux 7.5 (broonie/sound for-7.5); drop at 7.5
+---
+ sound/soc/codecs/rk817_codec.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sound/soc/codecs/rk817_codec.c b/sound/soc/codecs/rk817_codec.c
+index 2c0fe1dfd842c67..c7804b2b559c727 100644
+--- a/sound/soc/codecs/rk817_codec.c
++++ b/sound/soc/codecs/rk817_codec.c
+@@ -434,7 +434,7 @@ static int rk817_probe(struct snd_soc_component *component)
+ 
+ static void rk817_remove(struct snd_soc_component *component)
+ {
+-	snd_soc_component_exit_regmap(component);
++	component->regmap = NULL;
+ }
+ 
+ static const struct snd_soc_component_driver soc_codec_dev_rk817 = {

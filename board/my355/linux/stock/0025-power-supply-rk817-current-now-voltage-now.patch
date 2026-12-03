@@ -6,21 +6,27 @@ readings as current_avg and voltage_avg, which battery tools written for the
 vendor kernel do not look for. Report them under both names.
 
 ---
+diff --git a/drivers/power/supply/rk817_charger.c b/drivers/power/supply/rk817_charger.c
+index cb1d585..62672e4 100644
 --- a/drivers/power/supply/rk817_charger.c
 +++ b/drivers/power/supply/rk817_charger.c
-@@ -516,9 +516,11 @@
+@@ -583,6 +583,7 @@ static int rk817_bat_get_prop(struct power_supply *ps,
  			val->intval = 0;
  		break;
  	case POWER_SUPPLY_PROP_VOLTAGE_AVG:
 +	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
  		val->intval = charger->volt_avg_uv;
  		break;
+ 	case POWER_SUPPLY_PROP_VOLTAGE_BOOT:
+@@ -594,6 +595,7 @@ static int rk817_bat_get_prop(struct power_supply *ps,
+ 		val->intval = charger->relax_voltage_uv;
+ 		break;
  	case POWER_SUPPLY_PROP_CURRENT_AVG:
 +	case POWER_SUPPLY_PROP_CURRENT_NOW:
  		val->intval = charger->cur_avg_ua;
  		break;
  	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT_MAX:
-@@ -664,6 +666,9 @@
+@@ -741,6 +743,9 @@ static enum power_supply_property rk817_bat_props[] = {
  	POWER_SUPPLY_PROP_VOLTAGE_MIN_DESIGN,
  	POWER_SUPPLY_PROP_CAPACITY,
  	POWER_SUPPLY_PROP_VOLTAGE_MAX_DESIGN,

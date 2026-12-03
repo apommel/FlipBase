@@ -7,6 +7,9 @@ dirty. The first swap then recreates them after the frame was drawn into
 the old ones, so that frame is lost. A program that draws once and waits,
 like minui-presenter in the Developer pak, stays black. Still so in 3.4.22,
 which recreates at the start of the swap but presents the undrawn surface.
+Upstream: drop at SDL 3.4.24, which has 88a6d99667754a3b39b67319ab83c8e4313ee24f
+Upstream: ("Only change the mode when we need to in the KMSDRM video driver");
+Upstream: the two conflict
 ---
 diff --git a/src/video/kmsdrm/SDL_kmsdrmvideo.c b/src/video/kmsdrm/SDL_kmsdrmvideo.c
 index 5cdb4db46..7e22d6a93 100644

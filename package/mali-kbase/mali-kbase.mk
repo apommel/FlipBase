@@ -5,6 +5,8 @@
 ################################################################################
 
 # The pin known to build against Linux 7.3.
+# Upstream: at Linux 7.5, dma_fence_init() takes a flags argument, which
+# breaks mali_kbase_fence.c; move the pin or add a compat patch.
 MALI_KBASE_VERSION = 39da994bb6fc8819e5e8c1873907dd21d17e53c1
 MALI_KBASE_SITE = $(call github,rocknix,mali_kbase,$(MALI_KBASE_VERSION))
 MALI_KBASE_LICENSE = GPL-2.0

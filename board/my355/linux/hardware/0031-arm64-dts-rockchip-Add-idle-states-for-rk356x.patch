@@ -8,6 +8,8 @@ power draw drop around 0.2w with this change in place on my Anbernic
 RG353P device based around the rk3566 SoC.
 
 Signed-off-by: Chris Morgan <macromorgan@hotmail.com>
+Upstream: in Linux 7.5 as "arm64: dts: rockchip: Add cpu-idle-states for RK356x"
+Upstream: (Rockchip tree, linux-next 2026-11-22); drop at 7.5
 ---
 --- a/arch/arm64/boot/dts/rockchip/rk356x-base.dtsi
 +++ b/arch/arm64/boot/dts/rockchip/rk356x-base.dtsi

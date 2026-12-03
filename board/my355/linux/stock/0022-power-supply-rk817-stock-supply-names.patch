@@ -6,14 +6,11 @@ name, and the `battery-charging` LED trigger only exists for a supply named
 `battery`. Based on ab0tj's ROCKNIX patch, which names the charger `charger`.
 
 ---
- drivers/power/supply/rk817_charger.c | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/drivers/power/supply/rk817_charger.c b/drivers/power/supply/rk817_charger.c
-index 8e1224494..d604634dd 100644
+index 942bb20..cb1d585 100644
 --- a/drivers/power/supply/rk817_charger.c
 +++ b/drivers/power/supply/rk817_charger.c
-@@ -686,7 +686,7 @@ static int rk817_bat_prop_writeable(struct power_supply *psy,
+@@ -763,7 +763,7 @@ static int rk817_bat_prop_writeable(struct power_supply *psy,
  }
  
  static const struct power_supply_desc rk817_bat_desc = {
@@ -22,7 +19,7 @@ index 8e1224494..d604634dd 100644
  	.type = POWER_SUPPLY_TYPE_BATTERY,
  	.properties = rk817_bat_props,
  	.property_is_writeable	= rk817_bat_prop_writeable,
-@@ -696,7 +696,7 @@ static const struct power_supply_desc rk817_bat_desc = {
+@@ -773,7 +773,7 @@ static const struct power_supply_desc rk817_bat_desc = {
  };
  
  static const struct power_supply_desc rk817_chg_desc = {

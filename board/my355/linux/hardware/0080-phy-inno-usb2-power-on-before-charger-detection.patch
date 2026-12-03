@@ -6,6 +6,8 @@ detection run in that state times out and reports a DCP: a computer plugged
 in later never gets SDP, so the gadget is never bound. With the cable in at
 boot, the port is powered and SDP is found.
 
+Upstream: rebase at Linux 7.5 onto the inno-usb2 suspend rework (phy tree,
+Upstream: 2026-11-13), and check whether it is still needed
 ---
 --- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
 +++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c

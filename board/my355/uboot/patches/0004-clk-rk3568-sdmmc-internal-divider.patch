@@ -6,6 +6,9 @@ px30, rk3308, rk3328 and rk3399 clock drivers here take and report the card
 rate. rk3568 mapped it straight to the CRU source, so a 50 MHz high-speed
 request ran the card at 25 MHz: 12.0 MB/s where 4-bit 50 MHz allows 25.
 
+Upstream: drop once "rockchip: Double the dw_mmc card clock in the mmc driver"
+Upstream: (Igor Velkov, v2, 2026-11-30) lands, likely U-Boot 2027.04
+
 diff --git a/drivers/clk/rockchip/clk_rk3568.c b/drivers/clk/rockchip/clk_rk3568.c
 --- a/drivers/clk/rockchip/clk_rk3568.c
 +++ b/drivers/clk/rockchip/clk_rk3568.c

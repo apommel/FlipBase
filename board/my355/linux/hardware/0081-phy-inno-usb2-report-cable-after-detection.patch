@@ -8,6 +8,8 @@ it, and the SDP found afterwards no longer counts as a change. The cable
 is never reported and the gadget never binds until a replug that does not
 bounce. Record the change only together with its report.
 
+Upstream: rebase at Linux 7.5 onto the inno-usb2 suspend rework (phy tree,
+Upstream: 2026-11-13), and check whether it is still needed
 ---
 --- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c	2026-10-26 20:08:21
 +++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c	2026-10-26 20:08:21

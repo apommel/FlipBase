@@ -17,6 +17,8 @@ Since 7.3 connectors have no reset callback: rockchip_drm_tv_reset_all()
 sets the defaults at bind, and an all-zero state counts as neutral.
 
 Signed-off-by: Zetarancio <zetarancio@users.noreply.github.com>
+Upstream: rebase at Linux 7.5 onto the VOP2 fixes in drm-next (2026-11-06),
+Upstream: including "Switch to enum vop_csc_format"
 ---
 diff --git a/drivers/gpu/drm/display/drm_bridge_connector.c b/drivers/gpu/drm/display/drm_bridge_connector.c
 index 8b54069fa..745c986d9 100644

@@ -1,21 +1,26 @@
-From d6bc8b45fe18b1c8fdd7e4b8d5fa6f10d0eda4cd Mon Sep 17 00:00:00 2001
+From 150cbcfec6632d24008b440dfc04dacb7979172e Mon Sep 17 00:00:00 2001
 From: Chris Morgan <macromorgan@hotmail.com>
-Date: Mon, 24 Aug 2026 17:10:11 -0500
-Subject: [PATCH 1/2] power: supply: rk817-charger: Fix NVRAM SoC Value
+Date: Wed, 11 Nov 2026 14:56:22 -0600
+Subject: power: supply: rk817-charger: Fix NVRAM SoC value
 
 The NVRAM value is stored as a value between 0 (0%) and 100000 (100%),
 but the bounds checking checks and truncates with a max of 10000,
 causing a value of 100% to get read as 10%.
 
 Fixes: 11cb8da0189b ("power: supply: Add charger driver for Rockchip RK817")
-Suggested-by: <jacobmcook1984@gmail.com>
+Suggested-by: Jacob Cook <jacobmcook1984@gmail.com>
 Signed-off-by: Chris Morgan <macromorgan@hotmail.com>
+Acked-by: Lee Jones <lee@kernel.org>
+Link: https://patch.msgid.link/20261111205627.56652-3-macroalpha82@gmail.com
+Signed-off-by: Sebastian Reichel <sebastian.reichel@collabora.com>
+Upstream: https://git.kernel.org/pub/scm/linux/kernel/git/sre/linux-power-supply.git/commit/?id=150cbcfec6632d24008b440dfc04dacb7979172e
+Upstream: backport from Linux 7.5 (sre/linux-power-supply for-next); drop at 7.5
 ---
  drivers/power/supply/rk817_charger.c | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/power/supply/rk817_charger.c b/drivers/power/supply/rk817_charger.c
-index 5558b182a1a6..86da0462fb59 100644
+index 674622398efa70f..39c945622c4d9ba 100644
 --- a/drivers/power/supply/rk817_charger.c
 +++ b/drivers/power/supply/rk817_charger.c
 @@ -728,7 +728,7 @@ static int rk817_read_battery_nvram_values(struct rk817_charger *charger)
@@ -38,6 +43,3 @@ index 5558b182a1a6..86da0462fb59 100644
  	if (charger->soc < 0)
  		charger->soc = 0;
  
--- 
-2.43.0
-

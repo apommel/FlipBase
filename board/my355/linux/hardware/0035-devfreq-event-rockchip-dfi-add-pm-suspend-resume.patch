@@ -23,6 +23,8 @@ instead of reporting stale counter values.
 
 Cc: stable@vger.kernel.org
 Signed-off-by: Zetarancio <zetarancio@users.noreply.github.com>
+Upstream: rebase at Linux 7.5 onto the rockchip-dfi rework (devfreq tree,
+Upstream: 2026-11-26), which still has no suspend/resume
 ---
 --- a/drivers/devfreq/event/rockchip-dfi.c
 +++ b/drivers/devfreq/event/rockchip-dfi.c
