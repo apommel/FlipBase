@@ -364,9 +364,9 @@ Different from stock, found on the first boots:
   `Resume Path` is left out. rcS sets `Playback Mux` to `SPK` and turns the
   headphones off at boot, where the vendor driver starts on `OFF`.
 - **WiFi and Bluetooth.** The RTL8733BU's WiFi has no mainline driver: it
-  is Realtek's `8733bu`, built out of tree at zlyme's pin with zlyme's seven
-  patches (ROCKNIX's crash and suspend fixes, one `wlan0`, WPA3, the 7.2
-  port) and its module options. Bluetooth is mainline's `btusb` and `btrtl`
+  is Realtek's `8733bu`, built out of tree from Charliechen114514's port
+  with eight patches (ROCKNIX's crash and suspend fixes, one `wlan0`, WPA3,
+  the rest of the 7.2 and 7.3 ports) and its module options. Bluetooth is mainline's `btusb` and `btrtl`
   (patch 0010), with stock's firmware linked under the names `btrtl` asks
   for. The chip's power is a `vcc_wifi` regulator on GPIO0_A0. Stock's
   layer:
