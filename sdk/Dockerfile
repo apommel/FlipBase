@@ -1,14 +1,14 @@
 # The SDK as a build image (docs/sdk.md). The build context holds each
 # platform's `make sdk` tarball as
 # flipbase-my355-sdk-<version>-<amd64|arm64>.tar.gz.
-# Debian trixie, as the SDK's host tools were built in.
-FROM debian:trixie-slim
+# The builder's base and upgrade: the SDK's host tools need its glibc.
+FROM fedora:45
 
 ARG TARGETARCH
-RUN apt-get update \
- && apt-get install -y --no-install-recommends make cmake ninja-build git \
-      ca-certificates file patch xz-utils \
- && rm -rf /var/lib/apt/lists/*
+RUN dnf -y upgrade \
+ && dnf -y install --setopt=install_weak_deps=False make cmake ninja-build git \
+      ca-certificates file patch xz which findutils diffutils tar gzip \
+ && dnf clean all
 
 ADD flipbase-my355-sdk-*-${TARGETARCH}.tar.gz /opt/
 RUN /opt/flipbase-my355-sdk/relocate-sdk.sh >/dev/null

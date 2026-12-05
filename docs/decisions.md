@@ -127,9 +127,10 @@ with this repository as its external tree; `post-image.sh` composes the card.
 It replaced seven scripts that each built in their own container (Debian's
 glibc and LLVM for Mesa, a cached kernel tree with config assertions). What it
 buys: one toolchain and one source of versions and hashes, Buildroot's
-incremental rebuilds, and savedefconfigs in place of fragments. What it costs:
-a host LLVM to precompile Panfrost's shaders, since Buildroot's own `mesa3d`
-would want one on the target too. Every library and program a frontend uses is
+incremental rebuilds, and savedefconfigs in place of fragments. The exception
+is LLVM, which precompiles Panfrost's shaders: Buildroot's takes over an hour
+and 13 GB to build, so `host-mesa-clc` links the builder image's, Fedora's of
+the same version. Buildroot's own `mesa3d` would want LLVM on the target too. Every library and program a frontend uses is
 built from source; [what frontends need](rootfs-interface.md) measures that
 interface from a card, and `tools/abi_scan.py --baseline` checks a build
 against stock symbol by symbol. SDL2 is sdl2-compat over SDL3.

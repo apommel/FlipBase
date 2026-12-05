@@ -13,7 +13,7 @@ MESA_PANFROST_LICENSE_FILES = $(MESA3D_LICENSE_FILES)
 MESA_PANFROST_DEPENDENCIES = \
 	host-bison \
 	host-flex \
-	host-mesa3d \
+	host-mesa-clc \
 	host-python-glslang \
 	host-python-mako \
 	host-python-pyyaml \
@@ -65,17 +65,6 @@ define MESA_PANFROST_INSTALL_TARGET_CMDS
 		$(addprefix $(TARGET_DIR)/usr/lib/mesa/,libEGL.so.1 libGLESv2.so.2 libGLESv1_CM.so.1 libgbm.so.1) \
 		-o $(TARGET_DIR)/usr/lib/mesa/libmali.so.1
 endef
-
-# host-mesa3d builds panfrost_compile only for mesa3d's own panfrost. Its
-# gallium driver needs bison and flex, ordered by hand as mesa3d.mk is already
-# evaluated here.
-HOST_MESA3D_GALLIUM_DRIVERS-y += panfrost
-HOST_MESA3D_TOOLS += panfrost
-HOST_MESA3D_DEPENDENCIES += host-bison host-flex
-$(HOST_MESA3D_TARGET_CONFIGURE): | host-bison host-flex
-HOST_MESA3D_INSTALL_PANFROST_COMPILE = \
-	$(INSTALL) -D -m 0755 $(@D)/buildroot-build/src/panfrost/clc/panfrost_compile \
-		$(HOST_DIR)/bin/panfrost_compile
 
 $(eval $(meson-package))
 

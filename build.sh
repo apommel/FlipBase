@@ -78,6 +78,9 @@ echo "$FLIPBASE_VERSION" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' ||
   { echo "VERSION must be x.y.z, not '$FLIPBASE_VERSION'" >&2; exit 1; }
 FLIPBASE_BUILD="$(git -C "$HERE" describe --always --dirty 2>/dev/null || echo unknown)"
 
+BUILDER="flipbase-builder:${PLATFORM#linux/}"
+docker build -q --platform "$PLATFORM" -t "$BUILDER" "$HERE/builder" >/dev/null
+
 echo "== FlipBase $FLIPBASE_VERSION ($FLIPBASE_BUILD): make $TARGETS, log in work/build.log =="
 docker run --rm --platform "$PLATFORM" \
   -v "${FLIPBASE_BUILD_DIR:-flipbase-buildroot}":/build -v "$DL":/dl -v "$IMAGES":/images \
@@ -85,12 +88,8 @@ docker run --rm --platform "$PLATFORM" \
   -e BR_VERSION="$BR_VERSION" -e TARGETS="$TARGETS" -e O="/build/$OUTPUT" \
   -e DIAG="$DIAG" -e CLEAN="$CLEAN" \
   -e FLIPBASE_VERSION="$FLIPBASE_VERSION" -e FLIPBASE_BUILD="$FLIPBASE_BUILD" \
-  debian:trixie-slim sh -euc '
-  export DEBIAN_FRONTEND=noninteractive FORCE_UNSAFE_CONFIGURE=1
-  apt-get -qq update >/dev/null
-  apt-get -qq install -y --no-install-recommends build-essential file wget cpio unzip \
-    rsync bc git ca-certificates python3 perl patch xz-utils bzip2 gzip libncurses-dev \
-    cmake >/dev/null
+  "$BUILDER" sh -euc '
+  export FORCE_UNSAFE_CONFIGURE=1
   B=/build/buildroot-$BR_VERSION
   [ -d "$B" ] || tar -xJf /dl/buildroot-$BR_VERSION.tar.xz -C /build
   [ "$CLEAN" = 0 ] || rm -rf "$O"

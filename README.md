@@ -108,6 +108,7 @@ The repository is a Buildroot external tree:
 
 ```
 build.sh            run the build in Docker
+builder/            the build's container image
 configs/            the Buildroot defconfig
 board/my355/        kernel and U-Boot patches and configs, the rootfs overlay,
                     the image scripts, the preloader installer

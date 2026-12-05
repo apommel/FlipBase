@@ -28,8 +28,10 @@ make targets:
 ./flash-card.sh diskN            # macOS: the image → an SD card
 ```
 
-The first build takes a few hours, mostly the toolchain and the host LLVM that
-compiles Panfrost's shaders; later ones rebuild what changed. Buildroot does not
+The first build takes under an hour, mostly the toolchain; later ones rebuild
+what changed. It runs in `builder/Dockerfile`'s Fedora image, whose LLVM
+compiles Panfrost's shaders. That image changes the host tools, so a tree built
+in another one needs `--clean`. Buildroot does not
 track config or patch edits: rebuild the package, as above.
 
 - **Kernel:** Linux from kernel.org, `board/my355/linux/hardware/` (the board on

@@ -166,7 +166,7 @@ Three choices behind it:
   which its Makefile leaves out, so imports at `LIBUDEV_183` resolve.
 - **libmali as the GL provider**, so SDL3's KMS/DRM backend builds against
   it. Mesa (`mesa-panfrost`) installs beside it in `/usr/lib/mesa`, with
-  shaders precompiled by `host-mesa3d`, so the target needs no LLVM.
+  shaders precompiled by `host-mesa-clc`, so the target needs no LLVM.
 
 NextUI's `LD_LIBRARY_PATH` puts `.system/my355/lib` first for everything it
 starts, rootfs programs included. That directory has its own OpenSSL 3
