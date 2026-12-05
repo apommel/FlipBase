@@ -470,6 +470,11 @@
 		panel_description =
 			"G size=68,121 delays=0,1,20,0,20 format=rgb888 lanes=2 flags=0xa03",
 			"M clock=32000 horizontal=640,150,120,120 vertical=480,20,6,12 default=1",
+			/* Same clock, other front porches: 60.10, 59.75, 59.18 and 50.03 Hz for cores' own rates. */
+			"M clock=32000 horizontal=640,150,120,120 vertical=480,19,6,12",
+			"M clock=32000 horizontal=640,150,120,120 vertical=480,22,6,12",
+			"M clock=32000 horizontal=640,150,120,120 vertical=480,27,6,12",
+			"M clock=32000 horizontal=640,150,120,120 vertical=480,123,6,12",
 			"I seq=11 wait=78",
 			"I seq=29",
 			"I seq=b9f11287",
