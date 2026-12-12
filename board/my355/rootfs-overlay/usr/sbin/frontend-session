@@ -52,10 +52,40 @@ sdcard_mounted() {
 	[ -n "$SDCARD_DEV" ]
 }
 
+# Left card powered: vcc_sd2 is always-on (one user), the MMC core adds one.
+left_card_powered() {
+	for _r in /sys/class/regulator/regulator.*; do
+		read -r _n 2>/dev/null < "$_r/name"
+		[ "$_n" = vcc_sd2 ] || continue
+		read -r _u 2>/dev/null < "$_r/num_users"
+		[ "${_u:-0}" -gt 1 ]
+		return
+	done
+	return 1
+}
+
+# Nothing to hand off to: init respawns us after the pause.
+wait_for_user() {
+	log "$1"
+	idle_cpu
+	watch_power_key
+	splash -1 "$2"
+	/bin/sleep 5
+	exit 0
+}
+
 # --- the frontend card ------------------------------------------------------
 # rcS is ::sysinit: and mounts once, so a card inserted later would never be
 # seen. Mount here too — same devices, options and order — since init respawns
 # this script.
+
+# A slow left-slot card may still be initialising this early in boot.
+n=0
+while [ ! -b /dev/mmcblk2p1 ] && left_card_powered && [ "$n" -lt 30 ]; do
+	/bin/usleep 100000
+	n=$((n + 1))
+done
+[ "$n" -gt 0 ] && [ -b /dev/mmcblk2p1 ] && log "waited $((n * 100)) ms for the left-slot card"
 
 # With the left slot empty at boot rcS mounted the fallback, so a card inserted
 # later has to displace it: drop the mount and let mount-frontend decide again.
@@ -77,15 +107,7 @@ while [ "$i" -lt 20 ]; do
 	/bin/sleep 0.5
 	i=$((i + 1))
 done
-if ! sdcard_mounted; then
-	log "no card mounted"
-	idle_cpu
-	watch_power_key
-	splash -1 "INSERT SD CARD"
-	# Sleep rather than spin: init respawns us, so pace the retry.
-	/bin/sleep 5
-	exit 0
-fi
+sdcard_mounted || wait_for_user "no card mounted" "INSERT SD CARD"
 
 # --- first boot from a fresh card ------------------------------------------
 # .tmp_update sits inside the base zip's miyoo355/app/, not at the card root.
@@ -111,20 +133,11 @@ if [ ! -f "$SDCARD/.tmp_update/updater" ]; then
 fi
 
 UPDATER="$SDCARD/.tmp_update/updater"
+# Two cards is the recommended setup: with the left slot empty, ask for the card.
 if [ ! -x "$UPDATER" ]; then
-	# Two cards is the recommended setup, so with the left slot empty the
-	# thing to ask for is the card, not a frontend on this one.
-	idle_cpu
-	watch_power_key
-	if [ -b /dev/mmcblk2p1 ]; then
-		log "no frontend on card"
-		splash -1 "ADD FRONTEND TO SD CARD"
-	else
-		log "no frontend, left slot empty"
-		splash -1 "INSERT SD CARD"
-	fi
-	/bin/sleep 5
-	exit 0
+	[ -b /dev/mmcblk2p1 ] &&
+		wait_for_user "no frontend on card" "ADD FRONTEND TO SD CARD"
+	wait_for_user "no frontend, left slot empty" "INSERT SD CARD"
 fi
 
 # --- hand off ---------------------------------------------------------------
