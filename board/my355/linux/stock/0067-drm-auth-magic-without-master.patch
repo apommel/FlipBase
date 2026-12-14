@@ -1,0 +1,33 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] drm: AUTH_MAGIC from a non-master finds no magic
+
+SDL tests for DRM master with drmAuthMagic(fd, 0) and on -EACCES skips the
+card for an offscreen window, so a program that starts while another holds
+master stays black after taking it over. The vendor kernel let every ioctl
+through (CONFIG_DRM_IGNORE_IOTCL_PERMIT); only this one is relaxed, as on
+stock: a non-master gets -EINVAL, as for an unknown magic.
+
+---
+--- a/drivers/gpu/drm/drm_auth.c
++++ b/drivers/gpu/drm/drm_auth.c
+@@ -119,6 +119,9 @@
+ 	drm_dbg_core(dev, "%u\n", auth->magic);
+ 
+ 	guard(mutex)(&dev->master_mutex);
++	/* A non-master finds no magic, as on the vendor kernel: not -EACCES. */
++	if (!drm_is_current_master_locked(file_priv))
++		return -EINVAL;
+ 	file = idr_find(&file_priv->master->magic_map, auth->magic);
+ 	if (file) {
+ 		file->authenticated = 1;
+--- a/drivers/gpu/drm/drm_ioctl.c
++++ b/drivers/gpu/drm/drm_ioctl.c
+@@ -655,7 +655,7 @@
+ 	DRM_IOCTL_DEF(DRM_IOCTL_SET_UNIQUE, drm_invalid_op, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_BLOCK, drm_noop, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_UNBLOCK, drm_noop, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
+-	DRM_IOCTL_DEF(DRM_IOCTL_AUTH_MAGIC, drm_authmagic, DRM_MASTER),
++	DRM_IOCTL_DEF(DRM_IOCTL_AUTH_MAGIC, drm_authmagic, 0),
+ 
+ 	DRM_IOCTL_DEF(DRM_IOCTL_SET_MASTER, drm_setmaster_ioctl, 0),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_DROP_MASTER, drm_dropmaster_ioctl, 0),
