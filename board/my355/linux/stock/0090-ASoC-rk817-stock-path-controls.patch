@@ -2,9 +2,10 @@ From: Aurélien Pommel <aurelien.pommel@gmail.com>
 Subject: [PATCH] ASoC: rk817: the vendor driver's controls, over mainline's
 
 Stock-built software sets "Playback Path" and "SPK Volume" by name, which
-only the vendor driver has. They are added first, as views of
-"Playback Mux", the card's speaker and headphone switches and
-"Master Playback Volume", which stay as they are.
+only the vendor driver has. They are added as views of "Playback Mux", the
+card's speaker and headphone switches and "Master Playback Volume", which
+stay as they are. They keep stock's numids, 2 and 5, which software also
+writes them by.
 
 ---
 --- a/sound/soc/codecs/rk817_codec.c
@@ -18,7 +19,7 @@ only the vendor driver has. They are added first, as views of
  #include <sound/core.h>
  #include <sound/pcm_params.h>
  #include <sound/soc.h>
-@@ -108,7 +110,203 @@
+@@ -108,7 +110,202 @@
  
  static const struct snd_kcontrol_new dac_mux =
  	SOC_DAPM_ENUM("Playback Mux", dac_enum);
@@ -130,7 +131,7 @@ only the vendor driver has. They are added first, as views of
 +	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 +	unsigned int item = ucontrol->value.enumerated.item[0];
 +	int out, ret, changed = 0;
-+
+ 
 +	if (item >= ARRAY_SIZE(rk817_playback_path_out))
 +		return -EINVAL;
 +	out = rk817_playback_path_out[item];
@@ -169,7 +170,7 @@ only the vendor driver has. They are added first, as views of
 +	const long base = RK817_MASTER_MAX - RK817_SPK_VOL_MAX;
 +	struct snd_ctl_elem_value *v = kzalloc(sizeof(*v), GFP_KERNEL);
 +	int i, ret;
- 
++
 +	if (!v)
 +		return -ENOMEM;
 +	ret = rk817_ctl_get(component, "Master Playback Volume", v);
@@ -203,7 +204,6 @@ only the vendor driver has. They are added first, as views of
 +	return ret;
 +}
 +
-+/* First, as on the vendor kernel. */
 +static const struct snd_kcontrol_new rk817_stock_controls[] = {
 +	SOC_ENUM_EXT("Playback Path", rk817_playback_path_enum,
 +		     rk817_playback_path_get, rk817_playback_path_put),
@@ -222,13 +222,41 @@ only the vendor driver has. They are added first, as views of
  static const struct snd_soc_dapm_widget rk817_dapm_widgets[] = {
  
  	/* capture/playback common */
-@@ -429,7 +627,8 @@
+@@ -410,7 +607,19 @@
+ 		.ops = &rk817_dai_ops,
+ 	},
+ };
++
++/* Stock's numids: Playback Path 2, SPK Volume 5. */
++static int rk817_add_controls(struct snd_soc_component *component)
++{
++	const struct snd_kcontrol_new *vol = rk817_volume_controls;
++	const struct snd_kcontrol_new *stock = rk817_stock_controls;
+ 
++	return snd_soc_add_component_controls(component, vol, 1) ?:
++	       snd_soc_add_component_controls(component, stock, 1) ?:
++	       snd_soc_add_component_controls(component, vol + 1, 2) ?:
++	       snd_soc_add_component_controls(component, stock + 1, 1);
++}
++
+ static int rk817_probe(struct snd_soc_component *component)
+ {
+ 	struct rk817_codec_priv *rk817 = snd_soc_component_get_drvdata(component);
+@@ -429,7 +641,7 @@
  
  	snd_soc_component_set_pll(component, 0, 0, 0, 0);
  
 -	return 0;
-+	return snd_soc_add_component_controls(component, rk817_stock_controls,
-+					      ARRAY_SIZE(rk817_stock_controls));
++	return rk817_add_controls(component);
  }
  
  static void rk817_remove(struct snd_soc_component *component)
+@@ -443,8 +655,6 @@
+ 	.idle_bias_on = 1,
+ 	.use_pmdown_time = 1,
+ 	.endianness = 1,
+-	.controls = rk817_volume_controls,
+-	.num_controls = ARRAY_SIZE(rk817_volume_controls),
+ 	.dapm_routes = rk817_dapm_routes,
+ 	.num_dapm_routes = ARRAY_SIZE(rk817_dapm_routes),
+ 	.dapm_widgets = rk817_dapm_widgets,
