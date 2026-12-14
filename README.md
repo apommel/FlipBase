@@ -78,7 +78,7 @@ Buildroot rootfs that keeps the library interface stock-built frontends use
 ([docs/rootfs-interface.md](docs/rootfs-interface.md)). The kernel presents the
 interfaces they expect from the vendor kernel
 ([docs/mainline-compat.md](docs/mainline-compat.md)), and adds its own, such as
-turbo buttons and an optional keyboard device in the gamepad driver. Settings
+turbo buttons in the gamepad driver. Settings
 are in `flipbase.conf` on the card ([INSTALL.md](INSTALL.md#settings)).
 
 ## Building

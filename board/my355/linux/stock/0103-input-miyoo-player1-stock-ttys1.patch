@@ -118,7 +118,7 @@ name, read-only, carrying the frames the driver receives.
 +	spin_lock_init(&p1->tty_lock);
 +	INIT_KFIFO(p1->tty_fifo);
 +	init_waitqueue_head(&p1->tty_wait);
- 	mutex_init(&p1->kbd_lock);
+ 	mutex_init(&p1->ev0_lock);
  	for (i = 0; i < 4; i++)
  		p1->cal[i / 2][i % 2] = p1_cal_default;
 @@ -550,13 +631,28 @@
@@ -149,5 +149,5 @@ name, read-only, carrying the frames the driver receives.
  
 +	misc_deregister(&p1->tty);
  	input_unregister_handler(&p1->handler);
- 	mutex_lock(&p1->kbd_lock);
- 	if (p1->kbd)
+ }
+ 
