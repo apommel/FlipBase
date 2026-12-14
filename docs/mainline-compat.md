@@ -148,8 +148,8 @@ It boots to FlipBase with adb, checked on 2026-10-25. These match stock:
 
 `flipbase-compat-check` checks the table's rows on a running unit, one `ok` or
 `FAIL` line each, and exits 1 on any mismatch. It also checks the stock
-interfaces added since, below: `/dev/ttyS1`, the gamepad's calibration, turbo
-and keyboard attributes, and `current_now` and `voltage_now`. It leaves out
+interfaces added since, below: `/dev/ttyS1`, the gamepad's calibration and
+turbo attributes, `joy_type`, and `current_now` and `voltage_now`. It leaves out
 `/dev/mali0`, which only `gpu=mali` has. Its first run (2026-11-01)
 passed everything except the `conservative` cpufreq governor, which
 `governor.sh` sets in one of its modes: arm64's `defconfig` builds it as a
@@ -252,6 +252,9 @@ Different from stock, found on the first boots:
   - NextUI asks for GLES 3.2, and Panfrost has 3.1 on the G52: its shaders
     are 3.0, so `MESA_GLES_VERSION_OVERRIDE=3.2`. The shader cache is on
     `/data`.
+  - SDL 2's GL renderer takes a GLES context, and Mesa answers its desktop
+    GL calls with no-op stubs where libmali has none, so it drew nothing.
+    `frontend-session` sets `SDL_RENDER_DRIVER=opengles2`, SDL's pick on libmali.
   - Mesa has one patch (`patches/mesa-panfrost`): no AFBC for textures of
     128×128 or less. A CPU upload into an AFBC texture costs a staging blit
     and a batch flush, and emulators' texture caches fill each texture once.
@@ -289,7 +292,10 @@ Different from stock, found on the first boots:
   maps the ids, and sends contrast and saturation to
   `/sys/class/drm/card0-DSI-1`: `stock/0065` gives each connector an
   attribute per property (brightness, contrast, saturation and hue for now),
-  committed as the kernel, so the DRM core's master check stays upstream's.
+  committed as the kernel, so the DRM core's master check stays upstream's,
+  but for `AUTH_MAGIC`: SDL probes master with it and, refused, falls back to
+  an offscreen window, black once it takes master over. `stock/0067` answers a
+  non-master as for an unknown magic, as the vendor kernel did.
   Any value off 50
   then blacked the panel, as zlyme found: its BCSH port (our `0040`) set the
   output mode to 0, the BSP's black. It is 3 now, with the BSP's BT.709 CSC.
@@ -335,13 +341,16 @@ Different from stock, found on the first boots:
   duty it writes to the PWM; on the vendor kernel they come out brighter
   below 39. Stock-built software asking for 1-38 gets a dimmer panel, by
   design: the lowest levels are there to be used.
-- **event0 has three keys.** On stock it also types every game button as a
-  keyboard key, so anything reading both devices saw each press twice. It
-  keeps menu and volume for keymon, and the game buttons are only on
-  `MIYOO Player1`. Menu is on both, as keymon needs it. For software that
-  reads only a keyboard, `keyboard_input=on` in flipbase.conf (or the driver's
-  sysfs `keyboard`) adds `MIYOO Player1 Keyboard`, typing stock's codes for
-  every game button but menu; off by default, as it brings the doubles back.
+- **event0 follows stock's `joy_type`.** The DTB gives it three keys: menu
+  and volume; the `miyoo-player1` driver declares stock's others on it, so
+  its key list is stock's. The driver provides stock's
+  `/sys/class/miyooio_chr_dev/joy_type` and, through an input filter, keeps
+  stock's behaviour: at `0` ("keyboard") event0 also carries menu as
+  `KEY_ESC` and types stock's key for every game button; at `-1` ("joypad")
+  and `1` it has volume alone. NextUI writes `0`, for keymon's menu combos;
+  stock MainUI and spruceOS write `-1`, so their SDL does not read menu as
+  Escape. It starts at `-1`, as stock's launcher sets it. The keys are typed
+  from the gamepad's poll, which runs while `MIYOO Player1` is open.
 - **The lid.** `hall-mh248` probes before the PMIC's power key, so it is
   event1 as on stock, and `launch.sh` moves it aside instead of the power key.
   Its `KEY_POWER` comes on every lid move: stock's comes on close with the
@@ -354,9 +363,10 @@ Different from stock, found on the first boots:
 - **Codec controls.** Mainline's codec has `Playback Mux` (`HP`, `SPK`),
   which nothing stock sets, and it starts on `HP`, so the speaker was silent.
   A patch adds the vendor's `Playback Path` (all eleven entries) and
-  `SPK Volume` first, as views of the mainline controls: `Playback Mux`, the
+  `SPK Volume` as views of the mainline controls: `Playback Mux`, the
   card's `Speaker Switch` and `Headphone Switch` pin switches, and
-  `Master Playback Volume`. `Capture MIC Path` is left out: nothing stock-built
+  `Master Playback Volume`. They keep stock's numids, 2 and 5, as some
+  software writes them by number; the codec's own controls fill 1, 3 and 4. `Capture MIC Path` is left out: nothing stock-built
   sets it. The
   `SPK` entries pick the speaker, the `HP` ones the headphones. `SPK_HP` and
   `RING_SPK_HP` play on the speaker only, as the two outputs share a pin, and
