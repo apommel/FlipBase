@@ -147,6 +147,7 @@ this device: no systemd, X11, Wayland or PulseAudio. Buildroot 2026.11:
 | BlueZ, bluez-alsa | 5.62, 4.0.0 | 5.87, 4.3.1 |
 | wpa_supplicant | 2.9 | 2.12 |
 | curl, OpenSSL | 7.79.1, 1.1.1l | 8.23.0, 3.5.10 |
+| `libcrypto.so.1.1`, `libssl.so.1.1` | 1.1.1l | 1.1.1w, libraries only (`openssl-compat`): spruceOS's 64-bit `libssl` and `libzip` for ports link them |
 | libmali | g13p0 | g29p1, a Buildroot package |
 | adbd | Android 4.2 `core/adbd`, as a Nexus 4 | the same, `android-tools`, as the Miyoo Flip |
 | dropbear | harvested | 2026.94 |

@@ -116,6 +116,9 @@ ssh_password=a-password
 - **`ssh_password`**: the password for `ssh root@<address>`. Defaults to `root`
   if omitted or empty. It is stored as plain text on the card, so don't reuse an
   important password. Write it without quotes; surrounding spaces are trimmed.
+- **`gpu`**: `panfrost` (Mesa, the default) or `mali` (Rockchip's libmali).
+  32-bit programs, such as many PortMaster ports, bring their own 32-bit GPU
+  libraries, which need `mali`: on `panfrost` they find no GPU.
 
 Omitted settings use their defaults. Lines starting with `#` are comments; `#`
 within an SSH password is part of the password.

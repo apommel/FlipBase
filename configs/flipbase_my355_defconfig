@@ -88,6 +88,8 @@ BR2_PACKAGE_LIBUDEV_ZERO=y
 BR2_PACKAGE_ALSA_LIB=y
 BR2_PACKAGE_DBUS=y
 BR2_PACKAGE_ZLIB=y
+# Stock's libcrypto.so.1.1 and libssl.so.1.1, which spruceOS's port libraries link.
+BR2_PACKAGE_OPENSSL_COMPAT=y
 BR2_PACKAGE_VULKAN_LOADER=y
 
 # Tier 2: run by frontends.

@@ -1,0 +1,8 @@
+config BR2_PACKAGE_OPENSSL_COMPAT
+	bool "openssl-compat"
+	help
+	  OpenSSL 1.1.1's libcrypto.so.1.1 and libssl.so.1.1, which
+	  stock's /usr/lib had, for prebuilt software that links them.
+	  Libraries only, beside the system's OpenSSL 3.
+
+	  https://www.openssl.org
