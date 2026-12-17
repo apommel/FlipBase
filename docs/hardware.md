@@ -66,6 +66,8 @@ a pak needs goes there. These are why `rcS` is as short as it is:
   `CONFIG_FRAMEBUFFER_CONSOLE` is off, as on the vendor kernel, since its first
   modeset held kernel init for 1.2 s.
 - `CONFIG_I2C_CHARDEV=y` and `CONFIG_SWAP=y`, which stock-built software uses.
+- Squashfs reads all five compressors: frontends and PortMaster's runtimes
+  and ports mount images made with any of them.
 - The panel, storage and input are built in. The GPU (`mali_kbase` or
   `panfrost`), WiFi (`8733bu`) and Bluetooth are modules, loaded on demand.
 
