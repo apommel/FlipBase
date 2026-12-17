@@ -266,6 +266,10 @@ Different from stock, found on the first boots:
     `VK_KHR_display`. libmali's Wayland and X11 layer is left out. Stock
     had no Vulkan at all. PanVK mostly works, and libmali is the faster of
     the two: Dolphin runs best on `gpu=mali` with its Vulkan backend.
+  - 32-bit programs bring their own GPU libraries: spruceOS's are stock's
+    32-bit libmali g13p0, which on `gpu=mali` runs on the r54p2 `mali_kbase`
+    (EGL and a GLES 3.2 context, 2026-12-17). On `gpu=panfrost` there is no
+    `/dev/mali0` and no 32-bit Mesa, so they find no GPU.
 
   Both run NextUI, minarch with shaders and N64 (2026-10-27). In game,
   Panfrost drew 2.92 W, as libmali.
