@@ -68,6 +68,9 @@ a pak needs goes there. These are why `rcS` is as short as it is:
 - `CONFIG_I2C_CHARDEV=y` and `CONFIG_SWAP=y`, which stock-built software uses.
 - Squashfs reads all five compressors: frontends and PortMaster's runtimes
   and ports mount images made with any of them.
+- `CONFIG_COMPAT_ALIGNMENT_FIXUPS=y`: the kernel completes a 32-bit program's
+  misaligned multi-word load or store, where it would otherwise die of
+  `SIGBUS`, as an ARMv7 kernel does. Stock's 5.10 predates the option.
 - The panel, storage and input are built in. The GPU (`mali_kbase` or
   `panfrost`), WiFi (`8733bu`) and Bluetooth are modules, loaded on demand.
 
