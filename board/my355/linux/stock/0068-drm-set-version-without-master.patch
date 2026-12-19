@@ -1,0 +1,39 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] drm: SET_VERSION from a non-master
+
+Older libmali releases call drmSetVersion on the card they open for GBM and
+give up on the display when it fails, as it does for a client that is not
+DRM master. The vendor kernel let every ioctl through
+(CONFIG_DRM_IGNORE_IOTCL_PERMIT); here only the version handshake is opened
+up: a non-master gets the versions but does not set the master's bus id.
+
+---
+--- a/drivers/gpu/drm/drm_ioctl.c
++++ b/drivers/gpu/drm/drm_ioctl.c
+@@ -413,6 +413,7 @@
+ static int drm_setversion(struct drm_device *dev, void *data, struct drm_file *file_priv)
+ {
+ 	struct drm_set_version *sv = data;
++	bool master = drm_is_current_master(file_priv);
+ 	int if_version, retcode = 0;
+ 
+ 	mutex_lock(&dev->master_mutex);
+@@ -425,7 +426,8 @@
+ 		if_version = DRM_IF_VERSION(sv->drm_di_major,
+ 					    sv->drm_di_minor);
+ 		dev->if_version = max(if_version, dev->if_version);
+-		if (sv->drm_di_minor >= 1) {
++		/* A non-master negotiates the version but leaves the bus id alone. */
++		if (sv->drm_di_minor >= 1 && master) {
+ 			/*
+ 			 * Version 1.1 includes tying of DRM to specific device
+ 			 * Version 1.4 has proper PCI domain support
+@@ -650,7 +652,7 @@
+ 	DRM_IOCTL_DEF(DRM_IOCTL_GET_STATS, drm_getstats, 0),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_GET_CAP, drm_getcap, DRM_RENDER_ALLOW),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_SET_CLIENT_CAP, drm_setclientcap, 0),
+-	DRM_IOCTL_DEF(DRM_IOCTL_SET_VERSION, drm_setversion, DRM_MASTER),
++	DRM_IOCTL_DEF(DRM_IOCTL_SET_VERSION, drm_setversion, 0),
+ 
+ 	DRM_IOCTL_DEF(DRM_IOCTL_SET_UNIQUE, drm_invalid_op, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
+ 	DRM_IOCTL_DEF(DRM_IOCTL_BLOCK, drm_noop, DRM_AUTH|DRM_MASTER|DRM_ROOT_ONLY),
