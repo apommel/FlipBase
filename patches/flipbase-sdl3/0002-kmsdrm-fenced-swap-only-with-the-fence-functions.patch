@@ -1,0 +1,27 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] kmsdrm: fenced swap only with the fence functions
+
+The fenced swap is chosen on EGL_ANDROID_native_fence_sync alone. An EGL
+wrapper such as gl4es's libEGL forwards the display's extension string, so
+Mesa's extension shows, but its eglGetProcAddress gives no
+eglDupNativeFenceFDANDROID or eglWaitSyncKHR, and its eglCreateSyncKHR
+jumps to NULL: the first swap crashes. Without all four functions the swap
+is double-buffered, as without the extension. Same code in SDL main.
+---
+--- a/src/video/kmsdrm/SDL_kmsdrmopengles.c
++++ b/src/video/kmsdrm/SDL_kmsdrmopengles.c
+@@ -510,8 +510,12 @@
+     if (windata->swap_window == NULL) {
+         SDL_VideoData *viddata = _this->internal;
+         if (viddata->is_atomic) {
+-            // We want the fenced version by default, but it needs extensions.
+-            if ( (SDL_GetHintBoolean(SDL_HINT_VIDEO_DOUBLE_BUFFER, false)) || (!SDL_EGL_HasExtension(_this, SDL_EGL_DISPLAY_EXTENSION, "EGL_ANDROID_native_fence_sync")) ) {
++            // We want the fenced version by default, but it needs extensions,
++            // and an EGL wrapper may advertise them without the functions.
++            const SDL_EGL_VideoData *egl = _this->egl_data;
++            const bool fences = egl->eglCreateSyncKHR && egl->eglDestroySyncKHR &&
++                                egl->eglDupNativeFenceFDANDROID && egl->eglWaitSyncKHR;
++            if ( (SDL_GetHintBoolean(SDL_HINT_VIDEO_DOUBLE_BUFFER, false)) || (!SDL_EGL_HasExtension(_this, SDL_EGL_DISPLAY_EXTENSION, "EGL_ANDROID_native_fence_sync")) || !fences ) {
+                 windata->swap_window = KMSDRM_GLES_SwapWindowDoubleBuffered;
+             } else {
+                 windata->swap_window = KMSDRM_GLES_SwapWindowFenced;
