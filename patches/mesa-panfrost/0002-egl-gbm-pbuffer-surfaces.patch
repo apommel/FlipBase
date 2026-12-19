@@ -1,0 +1,141 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] egl/gbm: pbuffer surfaces
+
+The GBM platform offers window configs only, so a client that probes the
+GPU with a pbuffer, as gl4es does on its GBM backend, finds no config and
+carries on with no extensions; libmali's GBM platform offers pbuffers.
+Hardware configs now carry EGL_PBUFFER_BIT, and a pbuffer renders to a
+single front image, as on the surfaceless platform. Same code in Mesa main.
+---
+--- a/src/egl/drivers/dri2/platform_drm.c
++++ b/src/egl/drivers/dri2/platform_drm.c
+@@ -202,6 +202,55 @@
+    return NULL;
+ }
+ 
++/* As on the surfaceless platform; GBM's loader callbacks need a bare gbm surface. */
++static _EGLSurface *
++dri2_drm_create_pbuffer_surface(_EGLDisplay *disp, _EGLConfig *conf,
++                                const EGLint *attrib_list)
++{
++   struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
++   struct dri2_egl_config *dri2_conf = dri2_egl_config(conf);
++   struct dri2_egl_surface *dri2_surf;
++   struct gbm_dri_surface *surf;
++   const struct dri_config *config;
++
++   dri2_surf = calloc(1, sizeof *dri2_surf);
++   surf = calloc(1, sizeof *surf);
++   if (!dri2_surf || !surf) {
++      _eglError(EGL_BAD_ALLOC, "eglCreatePbufferSurface");
++      goto cleanup_surf;
++   }
++
++   if (!dri2_init_surface(&dri2_surf->base, disp, EGL_PBUFFER_BIT, conf,
++                          attrib_list, false, NULL))
++      goto cleanup_surf;
++
++   config = dri2_get_dri_config(dri2_conf, EGL_PBUFFER_BIT,
++                                dri2_surf->base.GLColorspace);
++   if (!config) {
++      _eglError(EGL_BAD_MATCH,
++                "Unsupported surfacetype/colorspace configuration");
++      goto cleanup_surf;
++   }
++
++   dri2_surf->visual = dri2_image_format_for_pbuffer_config(dri2_dpy, config);
++   if (dri2_surf->visual == PIPE_FORMAT_NONE)
++      goto cleanup_surf;
++
++   surf->base.gbm = &dri2_dpy->gbm_dri->base;
++   surf->dri_private = dri2_surf;
++   dri2_surf->gbm_surf = surf;
++
++   if (!dri2_create_drawable(dri2_dpy, config, dri2_surf, surf))
++      goto cleanup_surf;
++
++   return &dri2_surf->base;
++
++cleanup_surf:
++   free(surf);
++   free(dri2_surf);
++   return NULL;
++}
++
+ static EGLBoolean
+ dri2_drm_destroy_surface(_EGLDisplay *disp, _EGLSurface *surf)
+ {
+@@ -209,6 +258,12 @@
+ 
+    driDestroyDrawable(dri2_surf->dri_drawable);
+ 
++   if (surf->Type == EGL_PBUFFER_BIT) {
++      if (dri2_surf->front)
++         dri2_destroy_image(dri2_surf->front);
++      free(dri2_surf->gbm_surf);
++   }
++
+    for (unsigned i = 0; i < ARRAY_SIZE(dri2_surf->color_buffers); i++) {
+       if (dri2_surf->color_buffers[i].bo)
+          gbm_bo_destroy(dri2_surf->color_buffers[i].bo);
+@@ -335,6 +390,27 @@
+    struct dri2_egl_surface *dri2_surf = loaderPrivate;
+    struct gbm_dri_bo *bo;
+ 
++   if (dri2_surf->base.Type == EGL_PBUFFER_BIT) {
++      struct dri2_egl_display *dri2_dpy =
++         dri2_egl_display(dri2_surf->base.Resource.Display);
++
++      buffers->image_mask = 0;
++      buffers->front = NULL;
++      buffers->back = NULL;
++      /* Single-buffered with a front buffer, as on the other platforms. */
++      if (buffer_mask & __DRI_IMAGE_BUFFER_FRONT) {
++         if (!dri2_surf->front)
++            dri2_surf->front = dri_create_image(
++               dri2_dpy->dri_screen_render_gpu, dri2_surf->base.Width,
++               dri2_surf->base.Height, dri2_surf->visual, NULL, 0, 0, NULL);
++         if (!dri2_surf->front)
++            return 0;
++         buffers->image_mask = __DRI_IMAGE_BUFFER_FRONT;
++         buffers->front = dri2_surf->front;
++      }
++      return 1;
++   }
++
+    if (get_back_bo(dri2_surf) < 0)
+       return 0;
+ 
+@@ -393,6 +469,9 @@
+ {
+    struct dri2_egl_surface *dri2_surf = dri2_egl_surface(surface);
+ 
++   if (surface->Type == EGL_PBUFFER_BIT)
++      return 0;
++
+    if (get_back_bo(dri2_surf) < 0) {
+       _eglError(EGL_BAD_ALLOC, "dri2_query_buffer_age");
+       return -1;
+@@ -566,8 +645,13 @@
+             EGL_NONE,
+          };
+ 
++         /* Pbuffers need a GPU image; software GBM keeps windows only. */
++         EGLint surface_type = EGL_WINDOW_BIT;
++         if (!dri2_dpy->gbm_dri->software)
++            surface_type |= EGL_PBUFFER_BIT;
++
+          dri2_conf =
+-            dri2_add_config(disp, dri2_dpy->driver_configs[i], EGL_WINDOW_BIT,
++            dri2_add_config(disp, dri2_dpy->driver_configs[i], surface_type,
+                             attr_list);
+          if (dri2_conf)
+             format_count[j]++;
+@@ -587,6 +671,7 @@
+    .authenticate = dri2_drm_authenticate,
+    .create_window_surface = dri2_drm_create_window_surface,
+    .create_pixmap_surface = dri2_drm_create_pixmap_surface,
++   .create_pbuffer_surface = dri2_drm_create_pbuffer_surface,
+    .destroy_surface = dri2_drm_destroy_surface,
+    .create_image = dri2_drm_create_image_khr,
+    .swap_buffers = dri2_drm_swap_buffers,
