@@ -304,6 +304,19 @@ Different from stock, found on the first boots:
   then blacked the panel, as zlyme found: its BCSH port (our `0040`) set the
   output mode to 0, the BSP's black. It is 3 now, with the BSP's BT.709 CSC.
   Both sliders work from Settings (2026-10-27).
+- **GBM on older libmali.** Older libmali releases call `drmSetVersion` on the
+  card they open for GBM and, refused as a non-master, return no display
+  (`EGL_BAD_DISPLAY`). `stock/0068` lets a non-master through for the
+  version handshake, without setting the master's bus id, as the vendor kernel
+  let every ioctl through. g2p0 then opens a GBM display (2026-12-19).
+- **gl4es on Mesa.** gl4es probes the GPU with a pbuffer on its GBM display,
+  which Mesa's GBM platform did not offer: it found no config and reported no
+  extensions, so programs saw no usable GL. `mesa-panfrost/0002` adds
+  pbuffers there, as libmali has them. gl4es's `libEGL` then passes on Mesa's
+  `EGL_ANDROID_native_fence_sync` without the functions behind it, and SDL's
+  fenced KMSDRM swap crashed on the first frame; `flipbase-sdl3/0002` takes
+  that path only when the functions resolve. A gl4es port runs on `panfrost`
+  as on `mali` (2026-12-19).
 - **Card order.** HDMI probed first and became card 0, the default device
   NextUI's sound goes to. A `sound` alias now sets the number, as stock has it.
 - **Restart.** Mainline restarts the RK817 by PMIC reset, which power-cycles
