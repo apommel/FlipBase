@@ -23,9 +23,11 @@ MESA_PANFROST_DEPENDENCIES = \
 
 # lib/mesa keeps its libEGL and friends apart from libmali's, and makes
 # /usr/lib/mesa its GBM backend path. The shaders are precompiled on the host.
+# GLES only, as libmali: with 0003, lookups no longer offer desktop GL stubs.
 MESA_PANFROST_CONF_OPTS = \
 	--libdir=lib/mesa \
 	-Dplatforms= \
+	-Dopengl=false \
 	-Dgallium-drivers=panfrost \
 	-Dvulkan-drivers=panfrost \
 	-Dvulkan-icd-dir=/usr/lib/mesa/vulkan/icd.d \

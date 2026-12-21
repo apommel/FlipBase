@@ -252,9 +252,14 @@ Different from stock, found on the first boots:
   - NextUI asks for GLES 3.2, and Panfrost has 3.1 on the G52: its shaders
     are 3.0, so `MESA_GLES_VERSION_OVERRIDE=3.2`. The shader cache is on
     `/data`.
-  - SDL 2's GL renderer takes a GLES context, and Mesa answers its desktop
-    GL calls with no-op stubs where libmali has none, so it drew nothing.
-    `frontend-session` sets `SDL_RENDER_DRIVER=opengles2`, SDL's pick on libmali.
+  - Mesa is built without desktop GL, as libmali has none. SDL 2's GL
+    renderer, as bundled with PortMaster, silently gets a GLES context when
+    no `libGL` loads, and Mesa's lookups still handed out no-op stubs for
+    desktop GL calls, so it drew nothing. `patches/mesa-panfrost/0003` leaves
+    desktop-only functions out of the lookups, and SDL falls back to GLES2
+    as on libmali. Forcing `SDL_RENDER_DRIVER=opengles2` instead, as 2.1.0
+    did, turned render batching off in sdl2-compat; NextUI then drew to the
+    screen from its renderer's context unsynchronised, half black in game.
   - Mesa has one patch (`patches/mesa-panfrost`): no AFBC for textures of
     128×128 or less. A CPU upload into an AFBC texture costs a staging blit
     and a batch flush, and emulators' texture caches fill each texture once.

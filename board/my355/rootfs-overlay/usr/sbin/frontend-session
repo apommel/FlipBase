@@ -159,8 +159,6 @@ export MESA_SHADER_CACHE_DIR=/data/mesa-shader-cache
 export MESA_GLES_VERSION_OVERRIDE=3.2
 # PanVK has the G52 (Bifrost v7) behind this opt-in.
 export PAN_I_WANT_A_BROKEN_VULKAN_DRIVER=1
-# Mesa stubs desktop GL calls where libmali has none, so SDL 2's GL renderer drew nothing.
-export SDL_RENDER_DRIVER=opengles2
 
 # Stock calls the updater, not launch.sh directly: it is what installs
 # MinUI.zip/*.pakz payloads before starting the frontend. Keeping that entry

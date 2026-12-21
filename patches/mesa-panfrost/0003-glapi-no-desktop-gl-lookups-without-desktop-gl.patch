@@ -1,0 +1,43 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] glapi: no desktop GL lookups without desktop GL
+
+eglGetProcAddress answers from a list of every GL function, so a build
+without desktop GL still hands out no-op stubs for glBegin and the like.
+SDL 2's GL renderer, silently given a GLES context, takes those stubs as
+support and draws nothing; libmali returns NULL and SDL falls back to GLES.
+Built without desktop GL, the list now holds only functions GLES has.
+---
+--- a/src/mesa/glapi/mapi_abi.py
++++ b/src/mesa/glapi/mapi_abi.py
+@@ -525,6 +525,8 @@
+             help='printer to use: %s' % (", ".join(printers)))
+     parser.add_option('-s', '--gl_symbols', dest='gl_symbols_filename',
+                       help='Path to libgl-symbols.txt')
++    parser.add_option('--gles-only', dest='gles_only', action='store_true',
++                      help='Look up only functions that GLES has')
+ 
+     options, args = parser.parse_args()
+     if not args or options.printer not in printers or not os.path.exists(options.gl_symbols_filename):
+@@ -549,6 +551,10 @@
+     abi_sanity_check(entries)
+ 
+     printer = printers[options.printer](entries)
++    # Without desktop GL, its functions would only ever be no-op stubs.
++    if options.gles_only:
++        printer.entries_sorted_by_names = [ent for ent in printer.entries_sorted_by_names
++                                           if ent.xml_data.api_map]
+     printer.output_for_lib()
+ 
+ if __name__ == '__main__':
+--- a/src/mesa/glapi/shared-glapi/meson.build
++++ b/src/mesa/glapi/shared-glapi/meson.build
+@@ -5,7 +5,8 @@
+   'shared_glapi_mapi_tmp.h',
+   input : ['../mapi_abi.py', '../glapi/gen/gl_and_es_API.xml', '../../../glx/libgl-symbols.txt'],
+   output : 'shared_glapi_mapi_tmp.h',
+-  command : [prog_python, '@INPUT0@', '--printer', 'shared-glapi', '--gl_symbols', '@INPUT2@', '@INPUT1@'],
++  command : [prog_python, '@INPUT0@', '--printer', 'shared-glapi', '--gl_symbols', '@INPUT2@', '@INPUT1@']
++    + (with_opengl ? [] : ['--gles-only']),
+   depend_files : glapi_xml_py_deps,
+   capture : true,
+ )
