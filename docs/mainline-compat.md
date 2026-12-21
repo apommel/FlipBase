@@ -289,6 +289,20 @@ Different from stock, found on the first boots:
   sized for 59.9768 Hz, and its rate control corrects only ±0.5%, so its ring
   ran dry about every 8 s and played silence. VPLL is 1248 MHz now, 39 x
   32 MHz (2026-10-30).
+- **Other refresh rates, without a black screen.** The DTS lists four more
+  panel modes at the same 32 MHz, differing only in the vertical front porch:
+  60.09, 59.75, 59.18 and 50.03 Hz. Any other front porch works too, as a mode
+  the frontend builds itself, about 0.1 Hz a line. As a full modeset each
+  switch powered the panel down and up; `hardware/0107` takes a mode that
+  differs only there as a fastset, and the VOP2 writes the new VTOTAL at the
+  next frame. The DSI host follows the frame length the VOP sends, with its
+  own front-porch register left as it was. Written live with `devmem`, front
+  porches of 16 to 123 lines (60.44 to 50.03 Hz) gave a clean picture.
+  Through KMS, with no `ALLOW_MODESET`, 59.73, 50, 60.44 and 55.5 Hz each
+  committed in under one frame and were measured from the vblanks at
+  59.72, 50.01, 60.42 and 55.46 Hz, and back to the default as cleanly. HDMI
+  keeps the full modeset: its encoder has its own copy of the timing
+  (2026-12-21).
 - **HDMI sound.** No `rockchiphdmi` card: dw-hdmi only registers its audio
   codec with `DRM_DW_HDMI_I2S_AUDIO` built in, and it was a module. Built in
   now.

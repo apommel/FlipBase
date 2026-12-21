@@ -1,0 +1,80 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] drm/rockchip: vop2: change the vertical front porch without a modeset
+
+A mode that differs from the current one only in its vertical front porch
+changes the refresh rate at the same pixel clock. As a full modeset it
+powers the DSI panel down and up again, a black screen of several frames.
+
+The VOP2 latches VTOTAL at the next cfg_done and counts the active area
+from vsync, and on the Miyoo Flip the DW DSI host follows the frame length
+the VOP sends: written live, front porches from 16 to 123 lines (60.44 to
+50.03 Hz) took effect at the next frame with a clean picture. So on a DSI
+output, clear mode_changed for such a mode and write VTOTAL at flush.
+
+---
+diff --git a/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c b/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c
+index 18d1e44..181f5f5 100644
+--- a/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c
++++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c
+@@ -2106,6 +2106,32 @@ static int vop2_crtc_atomic_check_gamma(struct vop2_video_port *vp,
+ 	return 0;
+ }
+ 
++/*
++ * VTOTAL latches at cfg_done and the active area counts from vsync, and the DSI
++ * host follows the VOP's frame length. HDMI keeps its own copy of the timing.
++ */
++static bool vop2_crtc_vfp_only(const struct drm_crtc_state *old,
++			       const struct drm_crtc_state *new)
++{
++	const struct drm_display_mode *a = &old->adjusted_mode;
++	const struct drm_display_mode *b = &new->adjusted_mode;
++
++	return to_rockchip_crtc_state(new)->output_type == DRM_MODE_CONNECTOR_DSI &&
++	       old->active && new->active &&
++	       !new->active_changed && !new->connectors_changed &&
++	       !(b->flags & DRM_MODE_FLAG_INTERLACE) && a->flags == b->flags &&
++	       a->crtc_clock == b->crtc_clock &&
++	       a->crtc_hdisplay == b->crtc_hdisplay &&
++	       a->crtc_hsync_start == b->crtc_hsync_start &&
++	       a->crtc_hsync_end == b->crtc_hsync_end &&
++	       a->crtc_htotal == b->crtc_htotal &&
++	       a->crtc_vdisplay == b->crtc_vdisplay &&
++	       a->crtc_vsync_end - a->crtc_vsync_start ==
++	       b->crtc_vsync_end - b->crtc_vsync_start &&
++	       a->crtc_vtotal - a->crtc_vsync_start ==
++	       b->crtc_vtotal - b->crtc_vsync_start;
++}
++
+ static int vop2_crtc_atomic_check(struct drm_crtc *crtc,
+ 				  struct drm_atomic_commit *state)
+ {
+@@ -2113,8 +2139,12 @@ static int vop2_crtc_atomic_check(struct drm_crtc *crtc,
+ 	struct drm_plane *plane;
+ 	int nplanes = 0;
+ 	struct drm_crtc_state *crtc_state = drm_atomic_get_new_crtc_state(state, crtc);
++	struct drm_crtc_state *old_crtc_state = drm_atomic_get_old_crtc_state(state, crtc);
+ 	int ret;
+ 
++	if (crtc_state->mode_changed && vop2_crtc_vfp_only(old_crtc_state, crtc_state))
++		crtc_state->mode_changed = false;
++
+ 	ret = vop2_crtc_atomic_check_gamma(vp, crtc, state, crtc_state);
+ 	if (ret)
+ 		return ret;
+@@ -2149,6 +2179,15 @@ static void vop2_crtc_atomic_flush(struct drm_crtc *crtc,
+ 	if (!drm_atomic_crtc_needs_modeset(crtc_state) && crtc_state->color_mgmt_changed)
+ 		vop2_crtc_atomic_try_set_gamma_locked(vop2, vp, crtc, crtc_state);
+ 
++	if (!drm_atomic_crtc_needs_modeset(crtc_state) &&
++	    crtc_state->adjusted_mode.crtc_vtotal != old_crtc_state->adjusted_mode.crtc_vtotal) {
++		const struct drm_display_mode *mode = &crtc_state->adjusted_mode;
++
++		vop2_vp_write(vp, RK3568_VP_DSP_VTOTAL_VS_END,
++			      mode->crtc_vtotal << 16 |
++			      (mode->crtc_vsync_end - mode->crtc_vsync_start));
++	}
++
+ 	vop2_post_config(crtc, false, crtc_state, old_crtc_state);
+ 	vop2_bcsh_update(crtc);
+ 
