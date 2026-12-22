@@ -253,9 +253,9 @@ Different from stock, found on the first boots:
     are 3.0, so `MESA_GLES_VERSION_OVERRIDE=3.2`. The shader cache is on
     `/data`, capped at 32 MiB (`MESA_SHADER_CACHE_MAX_SIZE`): Mesa's default
     1 GiB would fill the 104 MB partition that holds the log and update state.
-    `rcS` removes it if `/data` ever has less than 24 MiB free, as BaseOS does.
-    `XDG_CACHE_HOME` stays unset, unlike BaseOS: NextUI's `HOME` is on the
-    card, so other caches already go there.
+    Other caches go to `/data/cache` (`XDG_CACHE_HOME`), as on BaseOS: the
+    frontend starts with `HOME=/`, which is read-only. They have no cap, so
+    `rcS` empties both folders if `/data` has less than 24 MiB free at boot.
   - Mesa is built without desktop GL, as libmali has none. SDL 2's GL
     renderer, as bundled with PortMaster, silently gets a GLES context when
     no `libGL` loads, and Mesa's lookups still handed out no-op stubs for

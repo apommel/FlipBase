@@ -1,12 +1,12 @@
 From: Aurélien Pommel <aurelien.pommel@gmail.com>
 Subject: [PATCH] mfd: rk8xx: log and expose the RK817's power-on and power-off source
 
-The RK817 latches what started it (power key, charger, restart) and what
-last stopped it in ON_SOURCE and OFF_SOURCE. Log both at probe and expose
-them as power_on_source and power_off_source on the PMIC's device, so a
-boot log or a frontend can tell a cold start from a reboot and a clean
-power-off from a battery that ran down. Bit 6 of ON_SOURCE is the charger,
-as U-Boot reads it; the rest are left raw.
+The RK817 latches what started it (power key, charger) and what last
+stopped it in ON_SOURCE and OFF_SOURCE. Log both at probe and expose them
+as power_on_source and power_off_source on the PMIC's device, for a boot
+log or a frontend. They describe the last cold start: a restart through
+PSCI leaves them as they were. Bit 6 of ON_SOURCE is the charger, as U-Boot
+reads it; the rest are left raw.
 
 Logging them at probe is from zlyme's 0030.
 

@@ -157,6 +157,8 @@ pwrkeyd_running && kill "$PWRKEYD" 2>/dev/null
 # Capped: its default 1 GiB would fill /data, which holds the log and update state.
 export MESA_SHADER_CACHE_DIR=/data/mesa-shader-cache
 export MESA_SHADER_CACHE_MAX_SIZE=32M
+# Other caches, for the same reason; rcS empties both when /data runs low.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/data/cache}"
 # NextUI asks for GLES 3.2; Panfrost has 3.1 on the G52, and its shaders are 3.0.
 export MESA_GLES_VERSION_OVERRIDE=3.2
 # PanVK has the G52 (Bifrost v7) behind this opt-in.

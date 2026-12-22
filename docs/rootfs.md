@@ -115,8 +115,10 @@ PMIC's device as `power_on_source` and `power_off_source`
 (`/sys/bus/i2c/devices/0-0020`). Bit 6 of the power-on source is the charger,
 as U-Boot reads it; 0x80 is the power key, and 0x08 off follows a clean
 power-off. A reboot leaves both as they were: it goes through PSCI
-(`stock/0023`), so the PMIC never restarts (zlyme, which resets through the
-PMIC, reads 0x02 then).
+(`stock/0023`), so the PMIC never restarts, and the values cannot tell a
+reboot from a cold start. zlyme, which resets through the PMIC, recorded 0x02
+after a reboot with the charger connected. What a battery that ran down leaves
+has not been tested.
 
 `/usr/miyoo/version` is written from the same variable and reads
 `FlipBase <version>`. It exists because `PLAT_getOsVersionInfo()` reads that path for the About screen

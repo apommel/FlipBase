@@ -71,12 +71,17 @@ mark /run/boot-data-mounted
 	log "pstore: previous boot crashed or hung, its kernel log is in $d"
 } 2>/dev/null &
 
-# The shader cache is capped (frontend-session); this keeps /data usable if
-# something else fills it.
+# The frontend's caches (frontend-session), emptied when /data runs low: only
+# Mesa's is capped.
 {
 	set -- $(/bin/df -k /data | /usr/bin/tail -1)
-	[ "${4:-0}" -lt 24576 ] && /bin/rm -rf /data/mesa-shader-cache &&
-		log "/data had $(($4 / 1024)) MiB free, shader cache removed"
+	free=${4:-24576}
+	[ "$free" -lt 24576 ] && for d in /data/mesa-shader-cache /data/cache; do
+		set -- "$d"/*
+		[ -e "$1" ] && /bin/rm -rf "$d" &&
+			log "/data had $((free / 1024)) MiB free, $d emptied"
+	done
+	/bin/mkdir -p /data/cache
 } 2>/dev/null &
 
 # A panic resets warm, which ramoops survives; a long press does not.
