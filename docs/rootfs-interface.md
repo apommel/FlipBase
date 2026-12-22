@@ -138,7 +138,7 @@ this device: no systemd, X11, Wayland or PulseAudio. Buildroot 2026.11:
 | | stock | now |
 |---|---|---|
 | glibc, GCC runtime | 2.36, GCC 11 | 2.44, GCC 16.2 |
-| SDL2 | 2.0.18–2.0.22 | sdl2-compat 2.32.74 over SDL3 3.4.22 |
+| SDL2 | 2.0.18–2.0.22 | sdl2-compat 2.32.76 over SDL3 3.4.22 |
 | SDL2_image, SDL2_ttf | harvested | 2.8.12, 2.24.0 |
 | alsa-lib, alsa-utils | harvested | 1.2.16 |
 | libdrm | harvested | 2.4.134 |

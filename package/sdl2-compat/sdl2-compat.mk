@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SDL2_COMPAT_VERSION = 2.32.74
+SDL2_COMPAT_VERSION = 2.32.76
 SDL2_COMPAT_SITE = https://github.com/libsdl-org/sdl2-compat/releases/download/release-$(SDL2_COMPAT_VERSION)
 SDL2_COMPAT_LICENSE = Zlib
 SDL2_COMPAT_LICENSE_FILES = LICENSE.txt
