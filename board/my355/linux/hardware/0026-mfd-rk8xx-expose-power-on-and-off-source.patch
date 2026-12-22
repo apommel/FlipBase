@@ -1,0 +1,75 @@
+From: Aurélien Pommel <aurelien.pommel@gmail.com>
+Subject: [PATCH] mfd: rk8xx: log and expose the RK817's power-on and power-off source
+
+The RK817 latches what started it (power key, charger, restart) and what
+last stopped it in ON_SOURCE and OFF_SOURCE. Log both at probe and expose
+them as power_on_source and power_off_source on the PMIC's device, so a
+boot log or a frontend can tell a cold start from a reboot and a clean
+power-off from a battery that ran down. Bit 6 of ON_SOURCE is the charger,
+as U-Boot reads it; the rest are left raw.
+
+Logging them at probe is from zlyme's 0030.
+
+---
+diff --git a/drivers/mfd/rk8xx-core.c b/drivers/mfd/rk8xx-core.c
+index 21182df..f6963e7 100644
+--- a/drivers/mfd/rk8xx-core.c
++++ b/drivers/mfd/rk8xx-core.c
+@@ -761,6 +761,40 @@ void rk8xx_shutdown(struct device *dev)
+ }
+ EXPORT_SYMBOL_GPL(rk8xx_shutdown);
+ 
++/* What started and what last stopped the PMIC, as it latched them; raw bits. */
++static ssize_t rk817_source_show(struct device *dev, unsigned int reg, char *buf)
++{
++	struct rk808 *rk808 = dev_get_drvdata(dev);
++	unsigned int val;
++	int ret = regmap_read(rk808->regmap, reg, &val);
++
++	return ret ? ret : sysfs_emit(buf, "0x%02x\n", val);
++}
++
++static ssize_t power_on_source_show(struct device *dev,
++				    struct device_attribute *attr, char *buf)
++{
++	return rk817_source_show(dev, RK817_ON_SOURCE_REG, buf);
++}
++static DEVICE_ATTR_RO(power_on_source);
++
++static ssize_t power_off_source_show(struct device *dev,
++				     struct device_attribute *attr, char *buf)
++{
++	return rk817_source_show(dev, RK817_OFF_SOURCE_REG, buf);
++}
++static DEVICE_ATTR_RO(power_off_source);
++
++static struct attribute *rk817_source_attrs[] = {
++	&dev_attr_power_on_source.attr,
++	&dev_attr_power_off_source.attr,
++	NULL
++};
++
++static const struct attribute_group rk817_source_group = {
++	.attrs = rk817_source_attrs,
++};
++
+ int rk8xx_probe(struct device *dev, int variant, unsigned int irq, struct regmap *regmap)
+ {
+ 	struct rk808 *rk808;
+@@ -896,6 +930,16 @@ int rk8xx_probe(struct device *dev, int variant, unsigned int irq, struct regmap
+ 		}
+ 	}
+ 
++	if (rk808->variant == RK809_ID || rk808->variant == RK817_ID) {
++		unsigned int on, off;
++
++		if (!regmap_read(regmap, RK817_ON_SOURCE_REG, &on) &&
++		    !regmap_read(regmap, RK817_OFF_SOURCE_REG, &off))
++			dev_info(dev, "power on source 0x%02x, off source 0x%02x\n", on, off);
++		if (devm_device_add_group(dev, &rk817_source_group))
++			dev_warn(dev, "no power source attributes\n");
++	}
++
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(rk8xx_probe);

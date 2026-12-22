@@ -154,11 +154,19 @@ done
 pwrkeyd_running && kill "$PWRKEYD" 2>/dev/null
 
 # Mesa's shader cache (gpu=panfrost), which would go under $HOME, the read-only root.
+# Capped: its default 1 GiB would fill /data, which holds the log and update state.
 export MESA_SHADER_CACHE_DIR=/data/mesa-shader-cache
+export MESA_SHADER_CACHE_MAX_SIZE=32M
 # NextUI asks for GLES 3.2; Panfrost has 3.1 on the G52, and its shaders are 3.0.
 export MESA_GLES_VERSION_OVERRIDE=3.2
 # PanVK has the G52 (Bifrost v7) behind this opt-in.
 export PAN_I_WANT_A_BROKEN_VULKAN_DRIVER=1
+
+# FLIPBASE_VERSION, _BUILD, _TARGET and the rest, so a frontend need not parse
+# /etc/flipbase-release itself.
+set -a
+. /etc/flipbase-release
+set +a
 
 # Stock calls the updater, not launch.sh directly: it is what installs
 # MinUI.zip/*.pakz payloads before starting the frontend. Keeping that entry

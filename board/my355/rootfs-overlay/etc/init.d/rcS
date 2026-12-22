@@ -71,10 +71,21 @@ mark /run/boot-data-mounted
 	log "pstore: previous boot crashed or hung, its kernel log is in $d"
 } 2>/dev/null &
 
+# The shader cache is capped (frontend-session); this keeps /data usable if
+# something else fills it.
+{
+	set -- $(/bin/df -k /data | /usr/bin/tail -1)
+	[ "${4:-0}" -lt 24576 ] && /bin/rm -rf /data/mesa-shader-cache &&
+		log "/data had $(($4 / 1024)) MiB free, shader cache removed"
+} 2>/dev/null &
+
 # A panic resets warm, which ramoops survives; a long press does not.
 echo 10 > /proc/sys/kernel/panic
 # RT tasks ask schedutil only for the clock their load needs, not the top one.
 echo 0 > /proc/sys/kernel/sched_util_clamp_min_rt_default
+# No reclaim burst after a fragmentation event: on 1 GiB, with zram, it only
+# churns kswapd (ROCKNIX sets the same on its RK3566 devices).
+echo 0 > /proc/sys/vm/watermark_boost_factor
 
 # A freshly updated set of slots is on trial until a frontend session starts.
 # Count the boots that never get that far and restore the previous ones if this
@@ -196,6 +207,10 @@ mark /run/boot-rcS-done
 		echo "  update    $(/bin/cat /run/boot-update-start 2>/dev/null)"
 		echo "  rcS-done  $(/bin/cat /run/boot-rcS-done 2>/dev/null)"
 		echo "  cmdline   $(/bin/cat /proc/cmdline)"
+		# Latched by the RK817: what started it, what last stopped it (hardware/0026).
+		_p=/sys/bus/i2c/devices/0-0020
+		read -r _on < $_p/power_on_source && read -r _off < $_p/power_off_source &&
+			echo "  pmic      on $_on, off $_off"
 		echo "  mounts    $(/bin/grep -c . /proc/mounts) entries"
 		/bin/grep -E 'mmcblk|/data|SDCARD' /proc/mounts | /bin/sed 's/^/    /'
 	} > /run/boot-record

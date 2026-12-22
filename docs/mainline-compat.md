@@ -251,7 +251,11 @@ Different from stock, found on the first boots:
     falling back to the EXT form, as stock's hook used.
   - NextUI asks for GLES 3.2, and Panfrost has 3.1 on the G52: its shaders
     are 3.0, so `MESA_GLES_VERSION_OVERRIDE=3.2`. The shader cache is on
-    `/data`.
+    `/data`, capped at 32 MiB (`MESA_SHADER_CACHE_MAX_SIZE`): Mesa's default
+    1 GiB would fill the 104 MB partition that holds the log and update state.
+    `rcS` removes it if `/data` ever has less than 24 MiB free, as BaseOS does.
+    `XDG_CACHE_HOME` stays unset, unlike BaseOS: NextUI's `HOME` is on the
+    card, so other caches already go there.
   - Mesa is built without desktop GL, as libmali has none. SDL 2's GL
     renderer, as bundled with PortMaster, silently gets a GLES context when
     no `libGL` loads, and Mesa's lookups still handed out no-op stubs for
@@ -446,6 +450,10 @@ Different from stock, found on the first boots:
   kbase, with no RT threads, ran it at 627 MHz. `CONFIG_UCLAMP_TASK` is built
   in and rcS sets `sched_util_clamp_min_rt_default` to 0, so RT tasks ask for
   the clock their own load needs; stock's kernel had neither.
+- **Watermark boost.** After a fragmentation event the kernel raises its
+  free-memory watermarks for a while, so kswapd reclaims more than the
+  allocation needed. On 1 GiB with zram that is churn, and ROCKNIX turns it
+  off on its RK3566 devices; rcS sets `vm.watermark_boost_factor` to 0.
 - **USB audio.** libmsettings looks for a `USB-Audio` card, and
   `SND_USB_AUDIO` was not in the config; built in now, as nothing loads a
   hotplugged device's module. Not tried with a DAC or headset yet.

@@ -104,6 +104,19 @@ second, and `pidof` alone turned every `restart` into a stop.
 reads; `post-build.sh` appends `FLIPBASE_VERSION` from `VERSION` and a
 `git describe --dirty` `FLIPBASE_BUILD`, both copied into the `.bosupd` manifest.
 The build id is only a label; [the card](card.md) says what decides an update.
+`frontend-session` exports every field to the frontend, so one that targets
+FlipBase reads `$FLIPBASE_VERSION` instead of parsing the file. BaseOS does the
+same with its own `BASEOS_*` names; they are not aliased here, as a BaseOS
+version number would mean nothing to a version check on FlipBase.
+
+The boot record also carries the RK817's latched power-on and power-off
+source (`hardware/0026`), raw, as `pmic on 0x80, off 0x08`. They are on the
+PMIC's device as `power_on_source` and `power_off_source`
+(`/sys/bus/i2c/devices/0-0020`). Bit 6 of the power-on source is the charger,
+as U-Boot reads it; 0x80 is the power key, and 0x08 off follows a clean
+power-off. A reboot leaves both as they were: it goes through PSCI
+(`stock/0023`), so the PMIC never restarts (zlyme, which resets through the
+PMIC, reads 0x02 then).
 
 `/usr/miyoo/version` is written from the same variable and reads
 `FlipBase <version>`. It exists because `PLAT_getOsVersionInfo()` reads that path for the About screen
