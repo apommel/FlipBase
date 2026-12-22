@@ -120,7 +120,7 @@ spruceOS's g2p0; `/dev/miyooio` is replaced by the `miyoo-player1` driver
 
 ## Status
 
-Buildroot builds Linux 7.3.7 from `board/my355/linux`: the device tree and
+Buildroot builds Linux 7.3.10 from `board/my355/linux`: the device tree and
 the patches, each split in two, our drivers among them. `hardware/` makes the
 board work on mainline and could go upstream; `stock/` is the vendor
 interface on top, FlipBase-only. The out-of-tree `mali_kbase` and `8733bu` are
@@ -414,9 +414,9 @@ Different from stock, found on the first boots:
   `Resume Path` is left out. rcS sets `Playback Mux` to `SPK` and turns the
   headphones off at boot, where the vendor driver starts on `OFF`.
 - **WiFi and Bluetooth.** The RTL8733BU's WiFi has no mainline driver: it
-  is Realtek's `8733bu`, built out of tree from Charliechen114514's port
-  with eight patches (ROCKNIX's crash and suspend fixes, one `wlan0`, WPA3,
-  the rest of the 7.2 and 7.3 ports) and its module options. Bluetooth is mainline's `btusb` and `btrtl`
+  is Realtek's `8733bu`, built out of tree from wirenboard's port
+  with six patches (ROCKNIX's crash and suspend fixes, one `wlan0`, WPA3)
+  and its module options. Bluetooth is mainline's `btusb` and `btrtl`
   (patch 0010), with stock's firmware linked under the names `btrtl` asks
   for. The chip's power is a `vcc_wifi` regulator on GPIO0_A0. Stock's
   layer:

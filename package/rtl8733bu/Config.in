@@ -4,4 +4,4 @@ config BR2_PACKAGE_RTL8733BU
 	help
 	  The RTL8733BU's WiFi driver (8733bu.ko).
 
-	  https://github.com/Charliechen114514/rtl8733bu-linux-driver
+	  https://github.com/wirenboard/rtl8733bu
